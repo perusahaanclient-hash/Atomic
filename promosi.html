@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jasa Pembuatan Website</title>
+  <meta name="description"
+    content="Mau punya website tapi bingung mulai dari mana? Website jadi dan website custom untuk usaha kecil dan yang baru mulai. Konsultasi gratis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b10;
+      --card: #12141c;
+      --line: #232634;
+      --text: #e9ebf3;
+      --muted: #9096ab;
+      --a: #7c5cff;
+      --b: #22d3ee
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased
+    }
+
+    h1,
+    h2,
+    h3,
+    .logo,
+    .price,
+    .stat b,
+    .btn {
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px
+    }
+
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background: linear-gradient(160deg, #07070a 0%, #120d24 50%, #2a1757 100%)
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 11, 16, .7);
+      border-bottom: 1px solid var(--line)
+    }
+
+    nav .wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 76px;
+      max-width: 1360px;
+      padding: 0 28px
+    }
+
+    .logo {
+      font-weight: 800;
+      letter-spacing: -.03em;
+      font-size: 30px;
+      line-height: 1
+    }
+
+    .logo span {
+      background: linear-gradient(90deg, var(--a), var(--b));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    nav ul {
+      position: relative;
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted)
+    }
+
+    nav ul a {
+      position: relative;
+      z-index: 1;
+      display: block;
+      padding: 10px 18px;
+      border-radius: 12px;
+      transition: color .25s
+    }
+
+    nav ul a:hover {
+      color: #fff
+    }
+
+    nav .pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124, 92, 255, .35), rgba(34, 211, 238, .18));
+      border: 1px solid rgba(124, 92, 255, .5);
+      box-shadow: 0 6px 24px rgba(124, 92, 255, .25);
+      opacity: 0;
+      transition: transform .3s cubic-bezier(.4, 0, .2, 1), width .3s cubic-bezier(.4, 0, .2, 1), opacity .2s;
+      pointer-events: none
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: .2s
+    }
+
+    .btn.primary {
+      background: linear-gradient(90deg, var(--a), #5b8cff);
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(124, 92, 255, .35)
+    }
+
+    .btn.primary:hover {
+      transform: translateY(-2px)
+    }
+
+    .btn.ghost {
+      border: 1px solid var(--line);
+      color: var(--text)
+    }
+
+    .btn.ghost:hover {
+      border-color: var(--a)
+    }
+
+        .btn.nav-btn {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 10px;
+      background: rgba(124, 92, 255, .12);
+      border: 1px solid rgba(124, 92, 255, .35);
+      color: #d8d4ff;
+      box-shadow: none;
+    }
+
+    .btn.nav-btn:hover {
+      background: linear-gradient(90deg, var(--a), #5b8cff);
+      border-color: transparent;
+      color: #fff;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(124, 92, 255, .3);
+    }
+
+
+    .hero {
+      padding: 96px 0 72px;
+      text-align: center
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px
+    }
+
+    h1 {
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -.03em;
+      font-weight: 800
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--a), var(--b));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent
+    }
+
+    .hero p {
+      max-width: 600px;
+      margin: 22px auto 34px;
+      color: var(--muted);
+      font-size: 18px
+    }
+
+    .hero p.note {
+      margin: 18px auto 0;
+      font-size: 14px
+    }
+
+    .cta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 64px
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px
+    }
+
+    .stat b {
+      display: block;
+      font-size: 30px
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    section {
+      padding: 72px 0
+    }
+
+    .eyebrow {
+      color: var(--b);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase
+    }
+
+    h2 {
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: -.02em;
+      margin: 8px 0 12px
+    }
+
+    .sub {
+      color: var(--muted);
+      max-width: 560px
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 40px
+    }
+
+    .g2 {
+      grid-template-columns: repeat(2, 1fr)
+    }
+
+    .g3 {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 26px;
+      transition: .25s
+    }
+
+    .card:hover {
+      border-color: var(--a);
+      transform: translateY(-4px)
+    }
+
+    .ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(124, 92, 255, .15);
+      font-size: 22px;
+      margin-bottom: 16px
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 6px
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 15px
+    }
+
+    .step {
+      font-size: 13px;
+      color: var(--b);
+      font-weight: 700;
+      margin-bottom: 10px
+    }
+
+    .price {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.4
+    }
+
+    .price-label {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .pkg {
+      display: flex;
+      flex-direction: column
+    }
+
+    .pkg .btn {
+      margin-top: auto;
+      text-align: center
+    }
+
+    button.btn {
+      border: 0;
+      background: none;
+      cursor: pointer
+    }
+
+    dialog {
+      margin: auto;
+      width: min(480px, calc(100% - 32px));
+      padding: 28px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--a);
+      border-radius: 18px
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, .7)
+    }
+
+    .close {
+      float: right;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    #dlgTanya {
+      margin-top: 18px
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 22px
+    }
+
+    .chips input {
+      position: absolute;
+      opacity: 0
+    }
+
+    .chips span {
+      display: block;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      font-size: 14px;
+      cursor: pointer
+    }
+
+    .chips input:checked+span {
+      border-color: var(--a);
+      background: rgba(124, 92, 255, .25)
+    }
+
+    .chips input:focus-visible+span {
+      outline: 2px solid var(--b)
+    }
+
+    #dlgLain {
+      display: block;
+      width: 100%;
+      margin: -8px 0 18px;
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 14px;
+      resize: vertical
+    }
+
+    #dlgLain[hidden] {
+      display: none
+    }
+
+    #dlgInfo {
+      margin-top: 10px
+    }
+
+    #tulisUlasan {
+      margin-top: 24px
+    }
+
+    .bintang {
+      color: #f6c90e;
+      letter-spacing: 2px;
+      margin-bottom: 8px
+    }
+
+    .card .pengulas {
+      margin-top: 14px;
+      color: var(--text);
+      font-weight: 600
+    }
+
+    .isian {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px
+    }
+
+    .isian input,
+    .isian select,
+    .isian textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 14px
+    }
+
+    .aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    #galeri {
+      width: min(760px, calc(100% - 32px))
+    }
+
+    .galeri {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center
+    }
+
+    .mini b {
+      display: block;
+      font-size: 17px
+    }
+
+    .mini i {
+      display: block;
+      width: 56px;
+      height: 10px;
+      margin: 8px auto 12px;
+      border-radius: 99px
+    }
+
+    .mini div {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .mini span {
+      border-radius: 8px;
+      padding: 8px 0;
+      font-size: 22px
+    }
+
+    .galeri .kategori {
+      margin: 8px 0
+    }
+
+    .galeri .btn {
+      padding: 9px 16px;
+      font-size: 13px
+    }
+
+    .card ul {
+      list-style: none;
+      margin: 16px 0 22px;
+      color: var(--muted);
+      font-size: 15px
+    }
+
+    .card li {
+      padding: 5px 0
+    }
+
+    .card li::before {
+      content: "✓ ";
+      color: var(--b)
+    }
+
+    .card.hot {
+      border-color: var(--a);
+      background: linear-gradient(180deg, rgba(124, 92, 255, .12), var(--card))
+    }
+
+    .ph {
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      height: 120px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 14px
+    }
+
+    .g3 .ph {
+      height: auto;
+      aspect-ratio: 960 / 520
+    }
+
+    img.ph {
+      display: block;
+      width: 100%;
+      object-fit: cover;
+      object-position: top;
+      border-style: solid
+    }
+
+    .zoom {
+      display: block;
+      position: relative;
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: zoom-in
+    }
+
+    .zoom .ph {
+      margin: 0
+    }
+
+    .zoom>span {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(10, 11, 16, .85);
+      color: #fff;
+      font-size: 12px
+    }
+
+    #lihatGambar {
+      width: min(1200px, calc(100% - 32px));
+      padding: 20px
+    }
+
+    #gambarBesar {
+      display: block;
+      width: 100%;
+      max-height: 68vh;
+      object-fit: contain;
+      margin: 12px 0 16px
+    }
+
+    #bukaAsli[hidden],
+    #gambarBesar[hidden],
+    #bingkai[hidden] {
+      display: none
+    }
+
+    #bingkai {
+      display: block;
+      width: 100%;
+      height: 68vh;
+      margin: 12px 0 16px;
+      border: 0;
+      border-radius: 12px
+    }
+
+    /* Contoh yang tampil di bingkai: pakai hampir seluruh layar supaya tidak kekecilan. */
+    #lihatGambar:has(#bingkai:not([hidden])) {
+      width: calc(100% - 24px);
+      max-height: calc(100vh - 16px)
+    }
+
+    #lihatGambar:has(#bingkai:not([hidden])) #bingkai {
+      height: calc(100vh - 190px)
+    }
+
+    .tab-harga {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px
+    }
+
+    .tab-harga button {
+      flex: 1 1 180px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: none;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    .tab-harga small {
+      display: block;
+      color: var(--muted);
+      font-weight: 500
+    }
+
+    .tab-harga button[aria-pressed="true"] {
+      border-color: var(--a);
+      background: rgba(124, 92, 255, .25)
+    }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-top: 12px
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600
+    }
+
+    details p {
+      color: var(--muted);
+      margin-top: 10px;
+      font-size: 15px
+    }
+
+    .final {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(124, 92, 255, .2), rgba(34, 211, 238, .1));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 64px 24px
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 28px 0;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center
+    }
+
+    .fade {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: .7s
+    }
+
+    .fade.in {
+      opacity: 1;
+      transform: none
+    }
+
+    /* Layar agak sempit: rapatkan menu supaya tetap satu baris. */
+    @media(min-width:801px) and (max-width:960px) {
+      nav ul {
+        gap: 0;
+        font-size: 14px
+      }
+
+      nav ul a {
+        padding: 10px 8px
+      }
+
+      .logo {
+        font-size: 24px
+      }
+    }
+
+    .btn.nav-btn {
+      white-space: nowrap
+    }
+
+    @media(max-width:800px) {
+      nav ul {
+        display: none
+      }
+
+      .g2,
+      .g3 {
+        grid-template-columns: 1fr
+      }
+
+      .stats {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        padding-top: 64px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="glow"></div>
+
+  <nav>
+    <div class="wrap">
+      <a href="#" class="logo"><span data-f="brand">Atomic.id</span></a>
+      <ul id="navlinks">
+        <span class="pill"></span>
+        <li><a href="#layanan">Layanan</a></li>
+        <li><a href="#proses">Proses</a></li>
+        <li><a href="#harga">Harga</a></li>
+        <li><a href="#portofolio">Contoh</a></li>
+        <li><a href="#ulasan">Ulasan</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+      <a class="btn nav-btn wa" href="#">Konsultasi Gratis</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap fade">
+      <span class="badge">👋 Untuk usaha kecil dan yang baru mulai</span>
+      <h1>Mau punya website, tapi <em>bingung mulai dari mana?</em></h1>
+      <p>Tidak perlu paham coding, domain, atau hosting. Cukup ceritakan usaha kamu, saya yang rancang dan bangun
+        sampai online: rapi di HP, dan memudahkan calon pelanggan langsung menghubungi kamu.</p>
+      <div class="cta">
+        <a class="btn primary wa" href="#">Konsultasi Gratis via WhatsApp</a>
+        <a class="btn ghost" href="#harga">Lihat Paket &amp; Harga</a>
+      </div>
+      <p class="note">Perjanjian kontrak · Biaya disepakati di awal · Bisa revisi</p>
+    </div>
+  </header>
+
+  <section id="masalah">
+    <div class="wrap fade">
+      <div class="eyebrow">Sering dialami</div>
+      <h2>Menunda bikin website karena ini?</h2>
+      <p class="sub">Kamu tidak sendirian. Begini cara saya membantu.</p>
+      <div class="grid g3">
+        <div class="card">
+          <div class="ico">💸</div>
+          <h3>"Takut mahal"</h3>
+          <p>Pilih paket sesuai kebutuhan. Biaya dibahas dan disepakati sebelum pengerjaan dimulai.</p>
+        </div>
+        <div class="card">
+          <div class="ico">🤯</div>
+          <h3>"Saya gaptek"</h3>
+          <p>Urusan domain, hosting, sampai website online saya bantu, dijelaskan dengan bahasa sehari-hari.</p>
+        </div>
+        <div class="card">
+          <div class="ico">✍️</div>
+          <h3>"Bingung mau diisi apa"</h3>
+          <p>Cukup kirim cerita usaha, foto, dan daftar produk. Saya bantu susun teks dan halamannya.</p>
+        </div>
+        <div class="card">
+          <div class="ico">😟</div>
+          <h3>"Takut hasilnya tidak sesuai"</h3>
+          <p>Kamu lihat dulu hasilnya dan bisa minta revisi sebelum website dipublish.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⏳</div>
+          <h3>"Takut lama dan tidak jelas"</h3>
+          <p>Tahapan dan jadwal disepakati di awal, jadi kamu tahu sudah sampai mana.</p>
+        </div>
+        <div class="card">
+          <div class="ico">📉</div>
+          <h3>"Percuma kalau sepi"</h3>
+          <p>Website dibuat untuk dipakai promosi: tombol pesan yang jelas, ringan di HP, dan SEO dasar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="layanan">
+    <div class="wrap fade">
+      <div class="eyebrow">Layanan</div>
+      <h2>Pilih sesuai kebutuhan kamu</h2>
+      <p class="sub">Tidak harus langsung yang besar. Mulai dari yang kamu butuhkan, nanti bisa dikembangkan.</p>
+      <div class="grid g2">
+        <div class="card hot">
+          <div class="ico">⚡</div>
+          <h3>Website Jadi</h3>
+          <p>Pilih desain yang sudah tersedia, lalu saya sesuaikan teks, foto, dan warnanya dengan usaha kamu.</p>
+          <ul>
+            <li>Lebih hemat dibanding custom</li>
+            <li>Lebih cepat selesai</li>
+            <li>Cocok untuk yang baru mulai usaha</li>
+          </ul>
+          <div class="aksi">
+            <button type="button" class="btn ghost" id="lihat">Lihat Website</button>
+            <a class="btn primary wa" href="#">Tanya Website Jadi</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ico">🎨</div>
+          <h3>Website Custom</h3>
+          <p>Dirancang dari awal mengikuti kebutuhan, gaya, dan alur usaha kamu.</p>
+          <ul>
+            <li>Tampilan tidak pakai template</li>
+            <li>Isi dan fitur disesuaikan kebutuhan</li>
+            <li>Cocok kalau sudah punya konsep sendiri</li>
+          </ul>
+          <a class="btn ghost wa" href="#">Tanya Website Custom</a>
+        </div>
+      </div>
+      <div class="grid g3">
+        <div class="card">
+          <h3>Landing Page</h3>
+          <p>Satu halaman untuk promosi satu produk atau jasa, dengan tombol pesan langsung.</p>
+        </div>
+        <div class="card">
+          <h3>Profil Usaha</h3>
+          <p>Kenalkan usaha, layanan, lokasi, dan kontak kamu supaya calon pelanggan lebih percaya.</p>
+        </div>
+        <div class="card">
+          <h3>Katalog Produk</h3>
+          <p>Daftar produk dan harga, pesanan langsung masuk lewat WhatsApp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proses">
+    <div class="wrap fade">
+      <div class="eyebrow">Proses</div>
+      <h2>Alur kerja yang simpel</h2>
+      <div class="grid g3">
+        <div class="card">
+          <div class="step">01</div>
+          <h3>Konsultasi</h3>
+          <p>Ceritakan usaha kamu, lalu kita tentukan: website jadi atau custom.</p>
+        </div>
+        <div class="card">
+          <div class="step">02</div>
+          <h3>Desain & Pengerjaan</h3>
+          <p>Saya buat websitenya, kamu bisa review dan minta revisi.</p>
+        </div>
+        <div class="card">
+          <div class="step">03</div>
+          <h3>Publish</h3>
+          <p>Website online dengan domain kamu dan siap dipakai promosi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="harga">
+    <div class="wrap fade">
+      <div class="eyebrow">Harga</div>
+      <h2>Pilih paket yang pas</h2>
+      <p class="sub">Klik "Pilih Paket" untuk melihat jenis website yang bisa kamu dapatkan.</p>
+      <div class="grid g3" id="paket">
+        <p class="sub">Daftar paket belum tampil. Chat saya untuk info harga.</p>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dlg">
+    <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+    <h3 id="dlgNama"></h3>
+    <p class="muted" id="dlgHarga"></p>
+    <p id="dlgTanya">Mau website yang mana?</p>
+    <div class="chips" id="dlgJenis"></div>
+    <textarea id="dlgLain" rows="3" maxlength="500" hidden aria-label="Website yang kamu mau"
+      placeholder="Ceritakan website yang kamu mau, misalnya: website untuk usaha katering rumahan"></textarea>
+    <a class="btn primary" id="dlgKirim" href="#">Lanjut ke WhatsApp</a>
+    <p class="muted" id="dlgInfo" hidden></p>
+  </dialog>
+
+  <dialog id="galeri">
+    <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+    <h3>Referensi Website</h3>
+    <p class="muted">Pilih harga, lalu klik gambar untuk melihat. Desain contoh memakai data fiktif.</p>
+    <div class="tab-harga" id="tabHarga"></div>
+    <div class="galeri" id="galeriIsi"></div>
+  </dialog>
+
+  <section id="portofolio">
+    <div class="wrap fade">
+      <div class="eyebrow">Proyek yang sudah pernah dikerjakan</div>
+      <h2>Website kamu akan masuk di daftar ini.</h2>
+      <p class="sub">Contoh tampilan yang bisa kamu jadikan pilihan atau referensi.</p>
+      <div class="grid g3">
+        <div class="card">
+          <button type="button" class="zoom" data-url="https://perusahaanclient-hash.github.io/client-ammora-store/">
+            <img class="ph" src="proyek1.png" alt="Tampilan website ammora store" loading="lazy">
+            <span>🔍 Klik untuk perbesar</span>
+          </button>
+          <h3 data-f="w1">Proyek 1</h3>
+          <p>Desain imut dan lucu.</p>
+        </div>
+        <div class="card">
+          <div class="ph">Gambar contoh</div>
+          <h3 data-f="w2">Contoh Desain 2</h3>
+          <p>Keterangan singkat desain.</p>
+        </div>
+        <div class="card">
+          <div class="ph">Gambar contoh</div>
+          <h3 data-f="w3">Contoh Desain 3</h3>
+          <p>Keterangan singkat desain.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="lihatGambar">
+    <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+    <h3 id="judulGambar"></h3>
+    <img id="gambarBesar" alt="">
+    <iframe id="bingkai" title="Tampilan contoh website" hidden></iframe>
+    <a class="btn primary" id="bukaAsli" target="_blank" rel="noopener">Buka Website Aslinya</a>
+  </dialog>
+
+  <section id="ulasan">
+    <div class="wrap fade">
+      <div class="eyebrow">Ulasan</div>
+      <h2>Kata pelanggan</h2>
+      <p class="sub">Sudah pernah pakai jasa saya? Ceritakan pengalaman kamu.</p>
+      <div class="grid g3" id="daftarUlasan"></div>
+      <button type="button" class="btn primary" id="tulisUlasan">Tulis Ulasan</button>
+    </div>
+  </section>
+
+  <dialog id="dlgUlasan">
+    <form method="dialog"><button class="close" aria-label="Tutup">×</button></form>
+    <h3>Tulis Ulasan</h3>
+    <p class="muted">Ulasan dikirim ke WhatsApp admin dan tampil di sini setelah diperiksa.</p>
+    <form class="isian" id="formUlasan">
+      <input name="nama" placeholder="Nama kamu" aria-label="Nama kamu" maxlength="60" required>
+      <input name="usaha" placeholder="Nama usaha (boleh dikosongkan)" aria-label="Nama usaha" maxlength="60">
+      <select name="bintang" aria-label="Penilaian" required>
+        <option value="">Pilih bintang</option>
+        <option value="5">★★★★★ Sangat puas</option>
+        <option value="4">★★★★☆ Puas</option>
+        <option value="3">★★★☆☆ Cukup</option>
+        <option value="2">★★☆☆☆ Kurang</option>
+        <option value="1">★☆☆☆☆ Kecewa</option>
+      </select>
+      <textarea name="isi" rows="4" placeholder="Pendapat kamu" aria-label="Pendapat kamu" maxlength="500"
+        required></textarea>
+      <button class="btn primary">Kirim ke WhatsApp</button>
+      <p class="muted" id="infoUlasan" hidden>Nomor WhatsApp belum diisi.</p>
+    </form>
+  </dialog>
+
+  <section id="faq">
+    <div class="wrap fade">
+      <div class="eyebrow">FAQ</div>
+      <h2>Pertanyaan umum</h2>
+      <details>
+        <summary>Berapa lama pengerjaan website?</summary>
+        <p>Isi jawaban nanti sesuai estimasi waktu kamu.</p>
+      </details>
+      <details>
+        <summary>Apakah termasuk domain dan hosting?</summary>
+        <p>Isi jawaban nanti sesuai kebijakan paket kamu.</p>
+      </details>
+      <details>
+        <summary>Bisa revisi setelah selesai?</summary>
+        <p>Isi jawaban nanti sesuai kebijakan revisi kamu.</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap fade">
+      <div class="final">
+        <h2>Siap punya website sendiri?</h2>
+        <p class="sub" style="margin:0 auto 26px">Chat saya dan ceritakan usaha kamu. Konsultasi awal
+          gratis.</p>
+        <a class="btn primary wa" href="#">Chat via WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">© <span id="yr"></span> <span data-f="brand">Nama Bisnis</span>. Semua hak dilindungi.
+      <span id="ig"></span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="contoh.js"></script>
+  <script src="ulasan.js"></script>
+  <script src="pesawat.js"></script>
+  <script>
+    /* ISI DI SINI: kosongkan = tampil placeholder. Paket & harga diatur lewat admin.html. */
+    const CONFIG = {
+      brand: "Atomic.id",          // nama bisnis
+      whatsapp: "6281553869316",       // contoh: 6281234567890 (tanpa + dan spasi)
+      waMessage: "Halo Admin Atomic.id, saya mau tanya-tanya soal pembuatan website dong.",
+      instagram: "",      // contoh: namaakun
+      w1: "", w2: "", w3: ""
+    };
+    document.querySelectorAll("[data-f]").forEach(el => {
+      const v = CONFIG[el.dataset.f];
+      if (v) el.textContent = v;
+    });
+    if (CONFIG.brand) document.title = CONFIG.brand + " - Jasa Pembuatan Website";
+    if (CONFIG.whatsapp) {
+      const url = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(CONFIG.waMessage);
+      document.querySelectorAll("a.wa").forEach(a => { a.href = url; a.target = "_blank"; a.rel = "noopener" });
+    }
+    if (CONFIG.instagram) {
+      document.getElementById("ig").innerHTML = ' · <a href="https://instagram.com/' + CONFIG.instagram + '" target="_blank" rel="noopener">@' + CONFIG.instagram + '</a>';
+    }
+    const $ = id => document.getElementById(id);
+    function buat(tag, cls, teks) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (teks) el.textContent = teks;
+      return el;
+    }
+    function linkWa(pesan) {
+      return "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(pesan);
+    }
+    function aturLink(paket, jenis) {
+      $("dlgInfo").hidden = true;
+      if (!CONFIG.whatsapp) return;
+      const pesan = "Halo Admin Atomic.id, saya tertarik " + paket.nama + " (" + paket.label + " " + paket.harga + ")" +
+        (jenis ? " untuk website: " + jenis : "") + ".";
+      $("dlgKirim").href = linkWa(pesan);
+      $("dlgKirim").target = "_blank";
+      $("dlgKirim").rel = "noopener";
+    }
+    function bukaPaket(paket) {
+      $("dlgNama").textContent = paket.nama;
+      $("dlgHarga").textContent = paket.label + " " + paket.harga;
+      const lain = $("dlgLain");
+      const pilihan = (jenis, saatDipilih) => {
+        const label = buat("label"), radio = buat("input");
+        radio.type = "radio";
+        radio.name = "jenis";
+        radio.addEventListener("change", saatDipilih);
+        label.append(radio, buat("span", "", jenis));
+        return label;
+      };
+      lain.value = "";
+      lain.hidden = true;
+      lain.oninput = () => aturLink(paket, lain.value.trim());
+      $("dlgJenis").replaceChildren(
+        ...paket.jenis.map(jenis => pilihan(jenis, () => { lain.hidden = true; aturLink(paket, jenis); })),
+        pilihan("Lainnya", () => { lain.hidden = false; lain.focus(); aturLink(paket, lain.value.trim()); })
+      );
+      aturLink(paket, "");
+      $("dlg").showModal();
+    }
+    $("dlgKirim").addEventListener("click", e => {
+      const lain = $("dlgLain");
+      const pesan = !lain.hidden && !lain.value.trim() ? "Tulis dulu website yang kamu mau."
+        : !CONFIG.whatsapp ? "Nomor WhatsApp belum diisi." : "";
+      if (!pesan) return;
+      e.preventDefault();
+      $("dlgInfo").textContent = pesan;
+      $("dlgInfo").hidden = false;
+    });
+
+    // Tampilan besar, hanya untuk dilihat: gambar, atau desain contoh di dalam bingkai.
+    function lihatBesar(judul, gambar, bingkai, url) {
+      $("judulGambar").textContent = judul;
+      $("gambarBesar").hidden = !gambar;
+      if (gambar) { $("gambarBesar").src = gambar; $("gambarBesar").alt = judul; }
+      $("bingkai").hidden = !bingkai;
+      $("bingkai").src = bingkai || "about:blank";
+      $("bukaAsli").hidden = !url;
+      if (url) $("bukaAsli").href = url;
+      $("lihatGambar").showModal();
+    }
+
+    function kartuContoh(c, paket) {
+      const item = buat("div"), lihat = buat("button", "zoom");
+      lihat.type = "button";
+      lihat.setAttribute("aria-label", "Lihat " + c.nama);
+      if (c.gambar) {
+        const img = buat("img", "ph");
+        img.src = c.gambar;
+        img.alt = c.nama;
+        lihat.append(img);
+      } else {
+        const mini = buat("div", "mini"), garis = buat("i"), kotak = buat("div");
+        mini.style.cssText = "background:" + c.bg + ";color:" + c.teks + ";font-family:" + c.font;
+        garis.style.background = c.aksen;
+        kotak.append(...c.item.map(([ikon]) => {
+          const s = buat("span", "", ikon);
+          s.style.background = c.kartu;
+          return s;
+        }));
+        mini.append(buat("b", "", c.nama), garis, kotak);
+        lihat.append(mini);
+      }
+      lihat.append(buat("span", "petunjuk", "🔍 Lihat"));
+      // Contoh berupa halaman juga bisa dibuka penuh di tab baru, sama seperti Ammora Store.
+      const halaman = c.gambar ? "" : c.halaman || "contoh.html?t=" + c.id;
+      lihat.addEventListener("click", () =>
+        lihatBesar(c.nama, c.gambar, halaman && (c.halaman || halaman + "&lihat=1"), halaman));
+
+      const pakai = buat("a", "btn primary", "Saya mau ini");
+      pakai.href = "#";
+      if (CONFIG.whatsapp) {
+        pakai.href = linkWa("Halo Admin Atomic.id, saya tertarik website seperti " + c.nama +
+          (paket ? " (" + paket.nama + ", " + paket.label + " " + paket.harga + ")" : "") + ".");
+        pakai.target = "_blank";
+        pakai.rel = "noopener";
+      }
+      item.append(lihat, buat("p", "muted kategori", c.nama + " · " + c.kategori), pakai);
+      return item;
+    }
+
+    function pilihHarga(paket) {
+      const daftar = (window.DATA_CONTOH || []).filter(c => !paket || c.paket === paket.id);
+      $("galeriIsi").replaceChildren(...(daftar.length
+        ? daftar.map(c => kartuContoh(c, paket))
+        : [buat("p", "muted", "Belum ada contoh untuk harga ini. Chat saya untuk ceritakan kebutuhan kamu.")]));
+      [...$("tabHarga").children].forEach(t => t.setAttribute("aria-pressed", t.dataset.id === (paket && paket.id)));
+    }
+
+    const daftarPaket = window.DATA_PAKET || [];
+    $("tabHarga").replaceChildren(...daftarPaket.map(paket => {
+      const tab = buat("button", "", paket.harga);
+      tab.type = "button";
+      tab.dataset.id = paket.id;
+      tab.prepend(buat("small", "", paket.nama));
+      tab.addEventListener("click", () => pilihHarga(paket));
+      return tab;
+    }));
+    $("lihat").addEventListener("click", () => {
+      pilihHarga(daftarPaket.find(p => p.unggulan) || daftarPaket[0]);
+      $("galeri").showModal();
+    });
+    if (window.DATA_PAKET) {
+      $("paket").replaceChildren(...window.DATA_PAKET.map(paket => {
+        const card = buat("div", "card pkg" + (paket.unggulan ? " hot" : ""));
+        const list = buat("ul");
+        list.append(...paket.fitur.map(f => buat("li", "", f)));
+        const tombol = buat("button", "btn " + (paket.unggulan ? "primary" : "ghost"), "Pilih Paket");
+        tombol.type = "button";
+        tombol.addEventListener("click", () => bukaPaket(paket));
+        card.append(buat("h3", "", paket.nama), buat("p", "", paket.slogan),
+          buat("div", "price-label", paket.label), buat("div", "price", paket.harga), list, tombol);
+        return card;
+      }));
+    }
+
+    document.querySelectorAll("#portofolio .zoom").forEach(tombol => {
+      tombol.addEventListener("click", () => {
+        const gambar = tombol.querySelector("img");
+        lihatBesar(gambar.alt, gambar.src, "", tombol.dataset.url);
+      });
+    });
+    // Klik di luar kotak juga menutup gambar.
+    $("lihatGambar").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+
+    function tampilkanUlasan(daftar) {
+      if (!daftar.length) {
+        $("daftarUlasan").replaceChildren(buat("p", "sub", "Belum ada ulasan. Jadilah yang pertama!"));
+        return;
+      }
+      $("daftarUlasan").replaceChildren(...daftar.map(u => {
+        const card = buat("div", "card");
+        const n = Math.max(1, Math.min(5, Number(u.bintang) || 5));
+        const bintang = buat("div", "bintang", "★".repeat(n) + "☆".repeat(5 - n));
+        bintang.setAttribute("role", "img");
+        bintang.setAttribute("aria-label", n + " dari 5 bintang");
+        card.append(bintang, buat("p", "", u.isi),
+          buat("p", "pengulas", u.nama + (u.usaha ? " · " + u.usaha : "")));
+        return card;
+      }));
+    }
+    tampilkanUlasan(window.DATA_ULASAN || []);
+    $("tulisUlasan").addEventListener("click", () => {
+      $("infoUlasan").hidden = true;
+      $("dlgUlasan").showModal();
+    });
+    $("formUlasan").addEventListener("submit", e => {
+      e.preventDefault();
+      if (!CONFIG.whatsapp) { $("infoUlasan").hidden = false; return; }
+      const f = new FormData(e.target);
+      const pesan = "Halo Admin Atomic.id, ini ulasan saya.\n" +
+        "Nama: " + f.get("nama") + "\n" +
+        "Usaha: " + (f.get("usaha") || "-") + "\n" +
+        "Bintang: " + f.get("bintang") + " dari 5\n" +
+        "Ulasan: " + f.get("isi");
+      window.open(linkWa(pesan), "_blank", "noopener");
+    });
+
+    const nl = document.getElementById("navlinks"), pill = nl.querySelector(".pill");
+    nl.querySelectorAll("a").forEach(a => {
+      a.addEventListener("mouseenter", () => {
+        pill.style.width = a.offsetWidth + "px";
+        pill.style.transform = "translateX(" + a.parentElement.offsetLeft + "px)";
+        pill.style.opacity = 1;
+      });
+    });
+    nl.addEventListener("mouseleave", () => { pill.style.opacity = 0 });
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target) } }), { threshold: .12 });
+    document.querySelectorAll(".fade").forEach(el => io.observe(el));
+  </script>
+</body>
+
+</html>
