@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buku Rapi - Pembukuan Usaha</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    :root { color-scheme: light; --latar: #f4f6f8; --kartu: #ffffff; --teks: #17212b; --redup: #5d6b79; --garis: #e1e6eb; --aksen: #0f766e; --aksen-muda: #e3f3f1; --baik: #166534; --buruk: #b42318; --seri1: #2a78d6; --seri2: #eb6834 }
+    body { background: var(--latar); color: var(--teks); font: 14px/1.5 "Segoe UI", system-ui, sans-serif; min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr) }
+    [hidden] { display: none !important }
+    button, input, select, textarea { font: inherit; color: inherit }
+    button { cursor: pointer; border: 1px solid var(--garis); border-radius: 8px; background: var(--kartu); padding: 7px 13px; font-weight: 600 }
+    button:hover { border-color: var(--aksen) }
+    button.utama { background: var(--aksen); border-color: var(--aksen); color: #fff }
+    button.kecil { padding: 3px 9px; font-size: 12.5px }
+    button.bahaya { color: var(--buruk) }
+    input, select, textarea { background: #fff; border: 1px solid #cbd3db; border-radius: 8px; padding: 8px 10px; width: 100%; min-width: 0 }
+    label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--redup) }
+    label input, label select, label textarea { color: var(--teks); font-weight: 400; font-size: 14px }
+
+    aside { background: #10302e; color: #d9ebe8; padding: 18px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 4px; overflow: auto }
+    aside h1 { font-size: 19px; color: #fff; padding: 0 8px }
+    aside p { font-size: 12px; opacity: .75; padding: 0 8px 12px }
+    nav { display: flex; flex-direction: column; gap: 2px }
+    nav a { color: inherit; text-decoration: none; padding: 9px 10px; border-radius: 8px; white-space: nowrap; font-weight: 600 }
+    nav a:hover { background: #ffffff14 }
+    nav a[aria-current=page] { background: var(--aksen); color: #fff }
+    aside .bawah { margin-top: auto; font-size: 11.5px; padding: 12px 8px 0 }
+    aside .bawah a { color: #9be8de }
+
+    main { padding: 22px; display: grid; gap: 16px; align-content: start }
+    .kepala { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between }
+    .kepala h2 { font-size: 22px }
+    .baris { display: flex; flex-wrap: wrap; gap: 8px; align-items: end }
+    .baris label { width: 150px }
+    .kartu { background: var(--kartu); border: 1px solid var(--garis); border-radius: 12px; padding: 16px; min-width: 0 }
+    .kartu h3 { font-size: 15px; margin-bottom: 10px }
+    .angka { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+    .angka .kartu span { color: var(--redup); font-size: 12.5px; font-weight: 600 }
+    .angka .kartu b { display: block; font-size: 22px; margin-top: 2px }
+    .dua { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start }
+    .gulir { overflow-x: auto }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--garis); vertical-align: top }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--redup) }
+    .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+    tr.judul td { font-weight: 700; background: #f7f9fa }
+    tr.total td { font-weight: 700; border-top: 2px solid var(--teks) }
+    td.masuk { padding-left: 24px }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; background: var(--aksen-muda); color: var(--aksen); white-space: nowrap }
+    .tag.baik { background: #e4f3e8; color: var(--baik) }
+    .tag.buruk { background: #fdeceb; color: var(--buruk) }
+    .tag.tunggu { background: #fdf2d8; color: #7a5200 }
+    .redup { color: var(--redup); font-size: 12.5px }
+    .kosong { color: var(--redup); text-align: center; padding: 24px }
+
+    .legenda { display: flex; gap: 16px; font-size: 12.5px; color: var(--redup); margin-bottom: 6px }
+    .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
+    #grafik { position: relative }
+    #grafik svg { width: 100%; height: auto; display: block }
+    #grafik text { font-size: 11px; fill: var(--redup) }
+    #tip { position: absolute; top: 0; pointer-events: none; background: #17212b; color: #fff; border-radius: 8px; padding: 7px 10px; font-size: 12px; white-space: nowrap; transform: translateX(-50%) }
+    details summary { cursor: pointer; font-size: 12.5px; color: var(--aksen); font-weight: 600; margin-top: 8px }
+
+    dialog { margin: auto; width: min(560px, calc(100% - 20px)); max-height: calc(100% - 20px); border: 1px solid var(--garis); border-radius: 14px; padding: 20px; color: var(--teks) }
+    dialog::backdrop { background: #0b151d80 }
+    dialog h3 { font-size: 18px; margin-bottom: 12px; padding-right: 34px }
+    .tutup { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0 }
+    form.isian { display: grid; gap: 10px }
+    .kolom2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+    .tab { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px }
+    .tab button { flex: 1 }
+    .tab button[aria-pressed=true] { background: var(--aksen); color: #fff; border-color: var(--aksen) }
+    .baris-isi { display: grid; gap: 6px; align-items: center }
+    .jurnal .baris-isi { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 32px }
+    .barang .baris-isi { grid-template-columns: minmax(0, 2fr) 64px minmax(0, 1fr) 32px }
+    .baris-isi button { padding: 6px 0 }
+    .salah { color: var(--buruk); font-weight: 600; font-size: 13px }
+    #kabar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #17212b; color: #fff; padding: 9px 16px; border-radius: 9px; font-weight: 600; max-width: 90%; z-index: 9 }
+    #cetak { display: none }
+
+    @media (max-width: 820px) {
+      body { grid-template-columns: minmax(0, 1fr) }
+      aside { position: static; height: auto; padding: 12px; overflow: visible }
+      aside p, aside .bawah { padding-bottom: 6px; margin-top: 6px }
+      aside .bawah br { display: none }
+      nav { flex-direction: row; overflow-x: auto }
+      main { padding: 14px }
+      .dua { grid-template-columns: minmax(0, 1fr) }
+      .baris label { width: 140px }
+      .angka { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .angka .kartu { padding: 12px }
+      .angka .kartu b { font-size: 17px }
+    }
+    @media (max-width: 480px) {
+      .kolom2 { grid-template-columns: 1fr }
+      .jurnal .baris-isi, .barang .baris-isi { grid-template-columns: 1fr 1fr 32px }
+      .jurnal .baris-isi select, .barang .baris-isi input:first-child { grid-column: 1 / -1 }
+    }
+    @media print {
+      body { display: block; background: #fff }
+      aside, .tanpa-cetak, #kabar, dialog { display: none !important }
+      main { padding: 0 }
+      .kartu { border: 0; padding: 0 }
+      body.cetak-faktur main { display: none }
+      body.cetak-faktur #cetak { display: block }
+    }
+  </style>
+</head>
+
+<body>
+  <aside>
+    <h1>📒 Buku Rapi</h1>
+    <p id="namaUsaha"></p>
+    <nav id="menu"></nav>
+    <div class="bawah">Data tersimpan di browser ini saja.<br>Contoh desain, data di dalamnya fiktif.<br><a id="balik" href="promosi.html#layanan">← Kembali</a></div>
+  </aside>
+  <main id="isi"></main>
+  <div id="cetak"></div>
+  <dialog id="dlg">
+    <button type="button" class="tutup" aria-label="Tutup">×</button>
+    <div id="dlgIsi"></div>
+  </dialog>
+  <div id="kabar" role="status" hidden></div>
+
+  <script>
+    /* ===== Dasar ===== */
+    const TIPE = {
+      kas: "Kas & Bank", piutang: "Piutang", persediaan: "Persediaan", lancar: "Aset lancar lain", tetap: "Aset tetap", akumulasi: "Akumulasi penyusutan",
+      utang: "Utang jangka pendek", utangPanjang: "Utang jangka panjang", modal: "Modal", prive: "Prive", pendapatan: "Pendapatan", hpp: "Harga pokok penjualan", beban: "Beban"
+    };
+    const ASET = ["kas", "piutang", "persediaan", "lancar", "tetap", "akumulasi"], KEWAJIBAN = ["utang", "utangPanjang"], EKUITAS = ["modal", "prive"];
+    const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    const $ = s => document.querySelector(s);
+    const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rp = n => (n < 0 ? "-" : "") + "Rp " + Math.abs(Math.round(n)).toLocaleString("id-ID");
+    const angkaDari = t => Number(String(t).replace(/\D/g, "")) || 0;
+    const ribuan = n => n ? Math.round(n).toLocaleString("id-ID") : "";
+    const jumlah = (daftar, f) => daftar.reduce((a, x) => a + f(x), 0);
+    const dua = n => String(n).padStart(2, "0");
+    const isoDari = d => `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+    const HARI_INI = isoDari(new Date());
+    const tgl = iso => { const [t, b, h] = iso.split("-"); return `${+h} ${BULAN[b - 1]} ${t}`; };
+    const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    /* ===== Data contoh ===== */
+    const AKUN_DASAR = [
+      ["1-101", "Kas", "kas"], ["1-102", "Bank", "kas"], ["1-103", "Piutang Usaha", "piutang"], ["1-104", "Persediaan Barang", "persediaan"],
+      ["1-105", "Sewa Dibayar di Muka", "lancar"], ["1-201", "Peralatan", "tetap"], ["1-202", "Akumulasi Penyusutan Peralatan", "akumulasi"], ["1-203", "Kendaraan", "tetap"],
+      ["2-101", "Utang Usaha", "utang"], ["2-102", "Utang Pajak", "utang"], ["2-201", "Utang Bank", "utangPanjang"],
+      ["3-101", "Modal Pemilik", "modal"], ["3-102", "Prive", "prive"],
+      ["4-101", "Penjualan", "pendapatan"], ["4-102", "Pendapatan Jasa", "pendapatan"], ["4-103", "Pendapatan Lain-lain", "pendapatan"],
+      ["5-101", "Harga Pokok Penjualan", "hpp"],
+      ["6-101", "Beban Gaji", "beban"], ["6-102", "Beban Sewa", "beban"], ["6-103", "Beban Listrik dan Air", "beban"], ["6-104", "Beban Internet dan Telepon", "beban"],
+      ["6-105", "Beban Transportasi", "beban"], ["6-106", "Beban Perlengkapan", "beban"], ["6-107", "Beban Penyusutan", "beban"], ["6-108", "Beban Bunga", "beban"], ["6-199", "Beban Lain-lain", "beban"]
+    ];
+    const akunDasar = () => AKUN_DASAR.map(([kode, nama, tipe]) => ({ kode, nama, tipe }));
+
+    function dataContoh() {
+      let benih = 41;
+      const acak = (a, b) => Math.round((a + (benih = (benih * 16807) % 2147483647) / 2147483647 * (b - a)) / 50000) * 50000;
+      const data = { usaha: { nama: "Toko Sumber Berkah", alamat: "Jl. Contoh No. 12, Kota Fiktif", telp: "0800-0000-0000", pemilik: "Pemilik Toko" }, akun: akunDasar(), jurnal: [], faktur: [] };
+      const sekarang = new Date();
+      const catat = (tanggal, ket, baris, lain) => {
+        if (tanggal <= HARI_INI) data.jurnal.push({ id: idBaru(), tgl: tanggal, ket, baris: baris.map(([akun, d, k]) => ({ akun, d, k })), ...lain });
+      };
+      const pelanggan = ["Warung Bu Sari (contoh)", "Kantin Sejahtera (contoh)", "CV Maju Bersama (contoh)", "Kedai Pak Darto (contoh)", "Katering Lestari (contoh)"];
+      const layanan = ["Jasa antar barang bulanan", "Jasa pengemasan pesanan", "Paket pengadaan acara", "Jasa titip jual"];
+      let noFaktur = 0;
+      for (let m = 5; m >= 0; m--) {
+        const awal = new Date(sekarang.getFullYear(), sekarang.getMonth() - m, 1);
+        const t = h => `${awal.getFullYear()}-${dua(awal.getMonth() + 1)}-${dua(h)}`;
+        const bln = `${BULAN[awal.getMonth()]} ${awal.getFullYear()}`;
+        if (m === 5) {
+          data.jurnal.push({ id: "saldo-awal", tgl: t(1), ket: "Saldo awal", awal: true, baris: [
+            { akun: "1-101", d: 5000000, k: 0 }, { akun: "1-102", d: 25000000, k: 0 }, { akun: "1-104", d: 12000000, k: 0 }, { akun: "1-201", d: 18000000, k: 0 }, { akun: "3-101", d: 0, k: 60000000 }] });
+          catat(t(1), "Pinjaman modal usaha dari bank", [["1-102", 10000000, 0], ["2-201", 0, 10000000]]);
+          catat(t(1), "Bayar sewa tempat 6 bulan di muka", [["1-105", 9000000, 0], ["1-102", 0, 9000000]]);
+        } else {
+          catat(t(5), "Bayar utang ke pemasok", [["2-101", 9000000, 0], ["1-102", 0, 9000000]]);
+          catat(t(5), "Angsuran pinjaman bank", [["2-201", 1000000, 0], ["6-108", 100000, 0], ["1-102", 0, 1100000]]);
+        }
+        catat(t(1), "Sewa tempat " + bln, [["6-102", 1500000, 0], ["1-105", 0, 1500000]]);
+        catat(t(2), "Beli barang dagangan tunai", [["1-104", 9000000, 0], ["1-102", 0, 9000000]]);
+        catat(t(8), "Beli barang dagangan, bayar bulan depan", [["1-104", 9000000, 0], ["2-101", 0, 9000000]]);
+        [4, 9, 13, 18, 23, 27].forEach((h, i) => {
+          const nilai = acak(3500000, 5500000), modal = Math.round(nilai * .6 / 50000) * 50000;
+          catat(t(h), "Penjualan toko", [[i % 2 ? "1-102" : "1-101", nilai, 0], ["4-101", 0, nilai]]);
+          catat(t(h), "Harga pokok penjualan", [["5-101", modal, 0], ["1-104", 0, modal]]);
+        });
+        catat(t(10), "Listrik dan air", [["6-103", acak(500000, 800000), 0], ["1-101", 0, 0]]);
+        catat(t(11), "Internet dan telepon", [["6-104", 350000, 0], ["1-102", 0, 350000]]);
+        catat(t(12), "Ongkos kirim dan bensin", [["6-105", acak(300000, 700000), 0], ["1-101", 0, 0]]);
+        catat(t(20), "Plastik, nota, dan alat tulis", [["6-106", acak(200000, 400000), 0], ["1-101", 0, 0]]);
+        catat(t(24), "Setor kas ke bank", [["1-102", 10000000, 0], ["1-101", 0, 10000000]]);
+        catat(t(25), "Gaji karyawan " + bln, [["6-101", 5000000, 0], ["1-102", 0, 5000000]]);
+        catat(t(28), "Penyusutan peralatan " + bln, [["6-107", 300000, 0], ["1-202", 0, 300000]]);
+        catat(t(28), "Pengambilan pribadi pemilik", [["3-102", 2000000, 0], ["1-102", 0, 2000000]]);
+        for (const h of [6, 12]) {
+          if (t(h) > HARI_INI) continue;
+          const tempo = new Date(awal.getFullYear(), awal.getMonth(), h + 14), lunas = t(h + 10);
+          noFaktur++;
+          data.faktur.push({ id: idBaru(), no: `INV-${awal.getFullYear()}-${String(noFaktur).padStart(4, "0")}`, tgl: t(h), tempo: isoDari(tempo),
+            pelanggan: pelanggan[noFaktur % pelanggan.length], wa: "", akun: "4-102", pajak: 0,
+            item: [{ nama: layanan[noFaktur % layanan.length], qty: 1, harga: acak(1500000, 3500000) }],
+            bayar: lunas <= HARI_INI && !(m === 1 && h === 12) ? { tgl: lunas, akun: "1-102" } : null });
+        }
+      }
+      // Beban tunai diisi nilainya di sisi kredit supaya seimbang.
+      for (const j of data.jurnal) if (j.baris.length === 2 && j.baris[1].k === 0 && !j.baris[1].d) j.baris[1].k = j.baris[0].d;
+      return data;
+    }
+
+    /* ===== Penyimpanan ===== */
+    // Semua data dari luar (penyimpanan atau berkas cadangan) dibersihkan dulu.
+    function bersihkan(x) {
+      const teks = (t, n = 200) => String(t ?? "").slice(0, n), nilai = v => Math.max(0, Math.round(Number(v) || 0));
+      const tanggal = t => /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : HARI_INI;
+      if (!x || !Array.isArray(x.akun) || !Array.isArray(x.jurnal) || !Array.isArray(x.faktur)) throw new Error("Bukan berkas cadangan Buku Rapi");
+      return {
+        usaha: { nama: teks(x.usaha?.nama, 80), alamat: teks(x.usaha?.alamat), telp: teks(x.usaha?.telp, 40), pemilik: teks(x.usaha?.pemilik, 80) },
+        akun: x.akun.filter(a => TIPE[a.tipe]).map(a => ({ kode: teks(a.kode, 12), nama: teks(a.nama, 80), tipe: a.tipe })),
+        jurnal: x.jurnal.map(j => ({ id: teks(j.id, 40), tgl: tanggal(j.tgl), ket: teks(j.ket), ...(j.awal && { awal: true }),
+          baris: (j.baris || []).map(b => ({ akun: teks(b.akun, 12), d: nilai(b.d), k: nilai(b.k) })) })),
+        faktur: x.faktur.map(f => ({ id: teks(f.id, 40), no: teks(f.no, 30), tgl: tanggal(f.tgl), tempo: tanggal(f.tempo), pelanggan: teks(f.pelanggan, 80), wa: teks(f.wa, 20).replace(/\D/g, ""),
+          akun: teks(f.akun, 12), pajak: Math.min(100, Math.max(0, Number(f.pajak) || 0)),
+          item: (f.item || []).map(i => ({ nama: teks(i.nama, 120), qty: nilai(i.qty), harga: nilai(i.harga) })),
+          bayar: f.bayar ? { tgl: tanggal(f.bayar.tgl), akun: teks(f.bayar.akun, 12) } : null }))
+      };
+    }
+    let db;
+    try { db = bersihkan(JSON.parse(localStorage.getItem("bukuRapi"))); } catch { db = dataContoh(); }
+    function simpan(pesan) {
+      try { localStorage.setItem("bukuRapi", JSON.stringify(db)); }
+      catch { pesan = "Browser menolak menyimpan. Unduh cadangan di Pengaturan."; }
+      render();
+      if (pesan) kabar(pesan);
+    }
+    let waktuKabar;
+    function kabar(pesan) {
+      $("#kabar").textContent = pesan;
+      $("#kabar").hidden = false;
+      clearTimeout(waktuKabar);
+      waktuKabar = setTimeout(() => $("#kabar").hidden = true, 3500);
+    }
+
+    /* ===== Hitungan ===== */
+    const akun = kode => db.akun.find(a => a.kode === kode) || { kode, nama: "Akun " + kode, tipe: "beban" };
+    const nilaiFaktur = f => { const sub = jumlah(f.item, i => i.qty * i.harga), pajak = Math.round(sub * f.pajak / 100); return { sub, pajak, total: sub + pajak }; };
+    // Faktur otomatis menjadi jurnal, jadi laporan selalu cocok dengan daftar faktur.
+    function semuaJurnal() {
+      const dariFaktur = [];
+      for (const f of db.faktur) {
+        const { sub, pajak, total } = nilaiFaktur(f);
+        dariFaktur.push({ id: "f" + f.id, faktur: f.id, tgl: f.tgl, ket: `${f.no} · ${f.pelanggan}`,
+          baris: [{ akun: "1-103", d: total, k: 0 }, { akun: f.akun, d: 0, k: sub }, ...(pajak ? [{ akun: "2-102", d: 0, k: pajak }] : [])] });
+        if (f.bayar) dariFaktur.push({ id: "b" + f.id, faktur: f.id, tgl: f.bayar.tgl, ket: `Pelunasan ${f.no} · ${f.pelanggan}`,
+          baris: [{ akun: f.bayar.akun, d: total, k: 0 }, { akun: "1-103", d: 0, k: total }] });
+      }
+      return [...db.jurnal, ...dariFaktur].sort((a, b) => a.tgl.localeCompare(b.tgl));
+    }
+    // Saldo tiap akun dalam (debit - kredit).
+    function saldo(dari = "0000", sampai = "9999") {
+      const s = {};
+      for (const j of semuaJurnal()) if (j.tgl >= dari && j.tgl <= sampai) for (const b of j.baris) s[b.akun] = (s[b.akun] || 0) + b.d - b.k;
+      return s;
+    }
+    const perTipe = (s, tipe) => jumlah(db.akun.filter(a => tipe.includes(a.tipe)), a => s[a.kode] || 0);
+    function labaRugi(dari, sampai) {
+      const s = saldo(dari, sampai);
+      const pendapatan = -perTipe(s, ["pendapatan"]), hpp = perTipe(s, ["hpp"]), beban = perTipe(s, ["beban"]);
+      return { s, pendapatan, hpp, beban, kotor: pendapatan - hpp, bersih: pendapatan - hpp - beban };
+    }
+    function arusKas(dari, sampai) {
+      const kas = new Set(db.akun.filter(a => a.tipe === "kas").map(a => a.kode));
+      const hasil = { awal: 0, operasi: {}, investasi: {}, pendanaan: {} };
+      for (const j of semuaJurnal()) {
+        const masukKas = jumlah(j.baris.filter(b => kas.has(b.akun)), b => b.d - b.k);
+        if (j.tgl < dari || (j.awal && j.tgl <= sampai)) { hasil.awal += masukKas; continue; }
+        if (j.tgl > sampai || !j.baris.some(b => kas.has(b.akun))) continue;
+        for (const b of j.baris) {
+          if (kas.has(b.akun)) continue;
+          const tipe = akun(b.akun).tipe;
+          const kelompok = ["tetap", "akumulasi"].includes(tipe) ? "investasi" : ["modal", "prive", "utangPanjang"].includes(tipe) ? "pendanaan" : "operasi";
+          hasil[kelompok][b.akun] = (hasil[kelompok][b.akun] || 0) + b.k - b.d;
+        }
+      }
+      return hasil;
+    }
+
+    /* ===== Periode ===== */
+    const periode = { pilih: "tahun", dari: "", sampai: "" };
+    function aturPeriode(pilih) {
+      const n = new Date(), y = n.getFullYear(), m = n.getMonth();
+      periode.pilih = pilih;
+      const rentang = {
+        bulan: [new Date(y, m, 1), n], lalu: [new Date(y, m - 1, 1), new Date(y, m, 0)], tiga: [new Date(y, m - 2, 1), n],
+        tahun: [new Date(y, 0, 1), n], semua: [new Date(2000, 0, 1), new Date(y + 5, 11, 31)]
+      }[pilih];
+      if (rentang) [periode.dari, periode.sampai] = rentang.map(isoDari);
+    }
+    aturPeriode("tahun");
+    const labelPeriode = () => periode.pilih === "semua" ? "Semua periode" : `${tgl(periode.dari)} s.d. ${tgl(periode.sampai)}`;
+    const sampaiNyata = () => periode.sampai > HARI_INI && periode.pilih === "semua" ? HARI_INI : periode.sampai;
+    const pilihanPeriode = () => `<div class="baris tanpa-cetak">
+      <label>Periode<select data-ubah="periode">${[["bulan", "Bulan ini"], ["lalu", "Bulan lalu"], ["tiga", "3 bulan terakhir"], ["tahun", "Tahun ini"], ["semua", "Semua"], ["bebas", "Atur sendiri"]]
+        .map(([v, n]) => `<option value="${v}" ${v === periode.pilih ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      ${periode.pilih === "bebas" ? `<label>Dari<input type="date" data-ubah="dari" value="${periode.dari}"></label><label>Sampai<input type="date" data-ubah="sampai" value="${periode.sampai}"></label>` : ""}
+    </div>`;
+
+    /* ===== Halaman ===== */
+    const MENU = [["dasbor", "📊 Dasbor"], ["transaksi", "💸 Transaksi"], ["faktur", "🧾 Faktur"], ["labarugi", "📈 Laba Rugi"], ["neraca", "⚖️ Neraca"],
+      ["aruskas", "💧 Arus Kas"], ["bukubesar", "📖 Buku Besar"], ["neracasaldo", "🧮 Neraca Saldo"], ["akun", "🗂️ Daftar Akun"], ["pengaturan", "⚙️ Pengaturan"]];
+    let cari = "", akunBuku = "1-101";
+    const halaman = () => MENU.some(m => m[0] === location.hash.slice(1)) ? location.hash.slice(1) : "dasbor";
+    const kepala = (judul, tombol = "", denganPeriode = true) => `<div class="kepala"><div><h2>${judul}</h2>${denganPeriode ? `<span class="redup">${labelPeriode()}</span>` : ""}</div><div class="baris tanpa-cetak">${tombol}</div></div>${denganPeriode ? pilihanPeriode() : ""}`;
+    const tombolLaporan = `<button data-aksi="csv">⬇️ Unduh CSV</button><button data-aksi="cetak">🖨️ Cetak / PDF</button>`;
+    const tabel = (kepalaTabel, isiTabel, kosong = "Belum ada data.") => `<div class="gulir"><table><thead><tr>${kepalaTabel}</tr></thead><tbody>${isiTabel || `<tr><td colspan="9" class="kosong">${kosong}</td></tr>`}</tbody></table></div>`;
+    const statusFaktur = f => f.bayar ? '<span class="tag baik">✓ Lunas</span>' : f.tempo < HARI_INI ? '<span class="tag buruk">! Lewat tempo</span>' : '<span class="tag tunggu">⏳ Belum dibayar</span>';
+    const ringkasBaris = j => {
+      const nama = x => x.map(b => esc(akun(b.akun).nama)).join(", ");
+      return `<span class="redup">${nama(j.baris.filter(b => b.d))} ← ${nama(j.baris.filter(b => b.k))}</span>`;
+    };
+    const nilaiJurnal = j => jumlah(j.baris, b => b.d);
+
+    function grafik() {
+      const akhir = new Date(sampaiNyata() + "T00:00"), data = [];
+      for (let m = 5; m >= 0; m--) {
+        const a = new Date(akhir.getFullYear(), akhir.getMonth() - m, 1), z = new Date(a.getFullYear(), a.getMonth() + 1, 0);
+        const r = labaRugi(isoDari(a), isoDari(z));
+        data.push({ nama: `${BULAN[a.getMonth()]} ${String(a.getFullYear()).slice(2)}`, masuk: r.pendapatan, keluar: r.hpp + r.beban });
+      }
+      const puncak = Math.max(1000000, ...data.flatMap(d => [d.masuk, d.keluar]));
+      const satuan = 10 ** Math.floor(Math.log10(puncak / 4)), langkah = [1, 2, 2.5, 5, 10].map(k => k * satuan).find(k => k * 4 >= puncak), atas = langkah * 4;
+      const y = v => 190 - Math.max(0, v) / atas * 175, batang = (x, v, warna) => {
+        const t = 190 - y(v), r = Math.min(4, t);
+        return t > 0 ? `<path fill="${warna}" d="M${x},190V${190 - t + r}q0,-${r} ${r},-${r}h${20 - r * 2}q${r},0 ${r},${r}V190Z"/>` : "";
+      };
+      const svg = [0, 1, 2, 3, 4].map(i => `<line x1="56" x2="640" y1="${y(i * langkah)}" y2="${y(i * langkah)}" stroke="${i ? "#e9edf0" : "#b7c0c9"}"/><text x="50" y="${y(i * langkah) + 4}" text-anchor="end">${i ? (i * langkah / 1e6).toLocaleString("id-ID") + " jt" : "0"}</text>`).join("")
+        + data.map((d, i) => { const x = 62 + i * 97; return `${batang(x + 25, d.masuk, "var(--seri1)")}${batang(x + 47, d.keluar, "var(--seri2)")}<text x="${x + 46}" y="208" text-anchor="middle">${d.nama}</text>
+          <rect x="${x}" y="10" width="92" height="200" fill="transparent" data-tip="${d.nama}|${d.masuk}|${d.keluar}" data-x="${(x + 46) / 640 * 100}"/>`; }).join("");
+      return `<div class="legenda"><span><i style="background:var(--seri1)"></i>Pendapatan</span><span><i style="background:var(--seri2)"></i>Beban (termasuk HPP)</span></div>
+        <div id="grafik"><svg viewBox="0 0 640 214" role="img" aria-label="Pendapatan dan beban 6 bulan terakhir">${svg}</svg><div id="tip" hidden></div></div>
+        <details><summary>Lihat sebagai tabel</summary>${tabel('<th>Bulan</th><th class="n">Pendapatan</th><th class="n">Beban</th><th class="n">Laba</th>',
+          data.map(d => `<tr><td>${d.nama}</td><td class="n">${rp(d.masuk)}</td><td class="n">${rp(d.keluar)}</td><td class="n">${rp(d.masuk - d.keluar)}</td></tr>`).join(""))}</details>`;
+    }
+
+    const HALAMAN = {
+      dasbor() {
+        const r = labaRugi(periode.dari, periode.sampai), s = saldo("0000", HARI_INI);
+        const belum = db.faktur.filter(f => !f.bayar).sort((a, b) => a.tempo.localeCompare(b.tempo));
+        const terbaru = semuaJurnal().filter(j => j.tgl <= HARI_INI).reverse().slice(0, 6);
+        return kepala("Dasbor", `<button class="utama" data-aksi="transaksi">+ Transaksi</button><button data-aksi="faktur">+ Faktur</button>`) +
+          `<div class="angka">${[["Saldo kas & bank (hari ini)", perTipe(s, ["kas"])], ["Pendapatan", r.pendapatan], ["Beban + HPP", r.hpp + r.beban], [r.bersih < 0 ? "Rugi bersih" : "Laba bersih", r.bersih],
+            ["Piutang belum dibayar", perTipe(s, ["piutang"])], ["Utang usaha & pajak", -perTipe(s, ["utang"])]].map(([n, v]) => `<div class="kartu"><span>${n}</span><b>${rp(v)}</b></div>`).join("")}</div>
+          <div class="dua"><div class="kartu"><h3>Pendapatan dan beban, 6 bulan</h3>${grafik()}</div>
+          <div class="kartu"><h3>Faktur belum dibayar</h3>${tabel('<th>Pelanggan</th><th class="n">Jumlah</th>',
+            belum.slice(0, 5).map(f => `<tr><td>${esc(f.pelanggan)}<br><span class="redup">Tempo ${tgl(f.tempo)}</span> ${statusFaktur(f)}</td><td class="n">${rp(nilaiFaktur(f).total)}</td></tr>`).join(""), "Semua faktur sudah lunas.")}</div></div>
+          <div class="kartu"><h3>Transaksi terbaru</h3>${tabel('<th>Tanggal</th><th>Keterangan</th><th class="n">Jumlah</th>',
+            terbaru.map(j => `<tr><td>${tgl(j.tgl)}</td><td>${esc(j.ket)}<br>${ringkasBaris(j)}</td><td class="n">${rp(nilaiJurnal(j))}</td></tr>`).join(""))}</div>`;
+      },
+      transaksi() {
+        const daftar = semuaJurnal().filter(j => j.tgl >= periode.dari && j.tgl <= periode.sampai).reverse()
+          .filter(j => (j.ket + " " + j.baris.map(b => akun(b.akun).nama).join(" ")).toLowerCase().includes(cari.toLowerCase()));
+        return kepala("Transaksi", `<button class="utama" data-aksi="transaksi">+ Transaksi</button><button data-aksi="csv">⬇️ Unduh CSV</button>`) +
+          `<div class="kartu"><input class="tanpa-cetak" type="search" data-cari placeholder="Cari keterangan atau nama akun…" value="${esc(cari)}" aria-label="Cari transaksi">
+          ${tabel('<th>Tanggal</th><th>Keterangan</th><th class="n">Jumlah</th><th class="tanpa-cetak"></th>', daftar.map(j => `<tr><td>${tgl(j.tgl)}</td><td>${esc(j.ket)} ${j.faktur ? '<span class="tag">Faktur</span>' : ""}<br>${ringkasBaris(j)}</td><td class="n">${rp(nilaiJurnal(j))}</td>
+            <td class="n tanpa-cetak">${j.faktur ? '<a class="redup" href="#faktur">Ubah di Faktur</a>' : `<button class="kecil" data-aksi="ubah" data-id="${esc(j.id)}">Ubah</button> <button class="kecil bahaya" data-aksi="hapus" data-id="${esc(j.id)}">Hapus</button>`}</td></tr>`).join(""), "Tidak ada transaksi pada periode ini.")}</div>`;
+      },
+      faktur() {
+        const daftar = [...db.faktur].sort((a, b) => b.tgl.localeCompare(a.tgl) || b.no.localeCompare(a.no));
+        return kepala("Faktur penjualan", `<button class="utama" data-aksi="faktur">+ Faktur baru</button>`, false) +
+          `<div class="kartu">${tabel('<th>Nomor</th><th>Pelanggan</th><th>Jatuh tempo</th><th class="n">Total</th><th>Status</th><th></th>', daftar.map(f => `<tr><td><b>${esc(f.no)}</b><br><span class="redup">${tgl(f.tgl)}</span></td><td>${esc(f.pelanggan)}</td><td>${tgl(f.tempo)}</td><td class="n">${rp(nilaiFaktur(f).total)}</td><td>${statusFaktur(f)}</td>
+            <td class="n">${f.bayar ? "" : `<button class="kecil utama" data-aksi="lunasi" data-id="${esc(f.id)}">Lunasi</button> `}<button class="kecil" data-aksi="lihat" data-id="${esc(f.id)}">Lihat / cetak</button> <button class="kecil" data-aksi="faktur" data-id="${esc(f.id)}">Ubah</button> <button class="kecil bahaya" data-aksi="hapusFaktur" data-id="${esc(f.id)}">Hapus</button></td></tr>`).join(""), "Belum ada faktur.")}</div>`;
+      },
+      labarugi() {
+        const r = labaRugi(periode.dari, periode.sampai);
+        const baris = (tipe, tanda) => db.akun.filter(a => a.tipe === tipe && r.s[a.kode]).map(a => `<tr><td class="masuk">${esc(a.nama)}</td><td class="n">${rp(tanda * r.s[a.kode])}</td></tr>`).join("");
+        const judul = n => `<tr class="judul"><td colspan="2">${n}</td></tr>`, total = (n, v) => `<tr class="total"><td>${n}</td><td class="n">${rp(v)}</td></tr>`;
+        return kepala("Laporan Laba Rugi", tombolLaporan) + `<div class="kartu">${tabel('<th>Akun</th><th class="n">Jumlah</th>',
+          judul("Pendapatan") + baris("pendapatan", -1) + total("Total pendapatan", r.pendapatan) + judul("Harga pokok penjualan") + baris("hpp", 1) + total("Laba kotor", r.kotor)
+          + judul("Beban usaha") + baris("beban", 1) + total("Total beban usaha", r.beban) + total(r.bersih < 0 ? "RUGI BERSIH" : "LABA BERSIH", r.bersih))}</div>`;
+      },
+      neraca() {
+        const sampai = sampaiNyata(), s = saldo("0000", sampai), laba = labaRugi("0000", sampai).bersih;
+        const baris = (tipe, tanda) => db.akun.filter(a => tipe.includes(a.tipe) && s[a.kode]).map(a => `<tr><td class="masuk">${esc(a.nama)}</td><td class="n">${rp(tanda * s[a.kode])}</td></tr>`).join("");
+        const judul = n => `<tr class="judul"><td colspan="2">${n}</td></tr>`, total = (n, v) => `<tr class="total"><td>${n}</td><td class="n">${rp(v)}</td></tr>`;
+        const aset = perTipe(s, ASET), wajib = -perTipe(s, KEWAJIBAN), ekuitas = -perTipe(s, EKUITAS) + laba, seimbang = Math.abs(aset - wajib - ekuitas) < 1;
+        return kepala("Neraca", tombolLaporan) + `<p>Posisi per <b>${tgl(sampai)}</b> <span class="tag ${seimbang ? "baik" : "buruk"}">${seimbang ? "✓ Seimbang" : "! Tidak seimbang"}</span></p>
+          <div class="dua"><div class="kartu">${tabel('<th>Aset</th><th class="n">Jumlah</th>',
+            judul("Aset lancar") + baris(["kas", "piutang", "persediaan", "lancar"], 1) + judul("Aset tetap") + baris(["tetap", "akumulasi"], 1) + total("TOTAL ASET", aset))}</div>
+          <div class="kartu">${tabel('<th>Kewajiban dan ekuitas</th><th class="n">Jumlah</th>',
+            judul("Kewajiban") + baris(KEWAJIBAN, -1) + total("Total kewajiban", wajib) + judul("Ekuitas") + baris(EKUITAS, -1)
+            + `<tr><td class="masuk">Laba berjalan</td><td class="n">${rp(laba)}</td></tr>` + total("Total ekuitas", ekuitas) + total("TOTAL KEWAJIBAN + EKUITAS", wajib + ekuitas))}</div></div>`;
+      },
+      aruskas() {
+        const a = arusKas(periode.dari, periode.sampai);
+        let akhir = a.awal;
+        const bagian = (nama, isi) => {
+          const total = jumlah(Object.values(isi), v => v);
+          akhir += total;
+          return `<tr class="judul"><td colspan="2">Arus kas dari ${nama}</td></tr>` + Object.entries(isi).filter(([, v]) => v).map(([k, v]) => `<tr><td class="masuk">${esc(akun(k).nama)}</td><td class="n">${rp(v)}</td></tr>`).join("")
+            + `<tr class="total"><td>Arus kas bersih ${nama}</td><td class="n">${rp(total)}</td></tr>`;
+        };
+        const isi = bagian("operasi", a.operasi) + bagian("investasi", a.investasi) + bagian("pendanaan", a.pendanaan);
+        return kepala("Laporan Arus Kas", tombolLaporan) + `<div class="kartu">${tabel('<th>Uraian (angka minus = uang keluar)</th><th class="n">Jumlah</th>',
+          `<tr class="total"><td>Kas dan bank awal</td><td class="n">${rp(a.awal)}</td></tr>` + isi + `<tr class="total"><td>KAS DAN BANK AKHIR</td><td class="n">${rp(akhir)}</td></tr>`)}</div>`;
+      },
+      bukubesar() {
+        const a = akun(akunBuku), tanda = ["utang", "utangPanjang", "modal", "pendapatan", "akumulasi"].includes(a.tipe) ? -1 : 1;
+        let jalan = 0, isi = "";
+        for (const j of semuaJurnal()) for (const b of j.baris) {
+          if (b.akun !== akunBuku || j.tgl > periode.sampai) continue;
+          jalan += tanda * (b.d - b.k);
+          if (j.tgl >= periode.dari) isi += `<tr><td>${tgl(j.tgl)}</td><td>${esc(j.ket)}</td><td class="n">${b.d ? rp(b.d) : ""}</td><td class="n">${b.k ? rp(b.k) : ""}</td><td class="n">${rp(jalan)}</td></tr>`;
+        }
+        const awal = tanda * (saldo("0000", periode.dari)[akunBuku] || 0) - tanda * (saldo(periode.dari, periode.dari)[akunBuku] || 0);
+        return kepala("Buku Besar", tombolLaporan) + `<div class="kartu"><label class="tanpa-cetak">Pilih akun<select data-ubah="akunBuku">${opsiAkun(Object.keys(TIPE), akunBuku)}</select></label>
+          <h3 style="margin-top:12px">${esc(a.kode)} · ${esc(a.nama)}</h3>${tabel('<th>Tanggal</th><th>Keterangan</th><th class="n">Debit</th><th class="n">Kredit</th><th class="n">Saldo</th>',
+            `<tr class="judul"><td colspan="4">Saldo awal periode</td><td class="n">${rp(awal)}</td></tr>` + isi + `<tr class="total"><td colspan="4">Saldo akhir</td><td class="n">${rp(jalan)}</td></tr>`)}</div>`;
+      },
+      neracasaldo() {
+        const s = saldo("0000", sampaiNyata()), ada = db.akun.filter(a => s[a.kode]);
+        return kepala("Neraca Saldo", tombolLaporan) + `<div class="kartu">${tabel('<th>Kode</th><th>Akun</th><th class="n">Debit</th><th class="n">Kredit</th>',
+          ada.map(a => `<tr><td>${esc(a.kode)}</td><td>${esc(a.nama)}</td><td class="n">${s[a.kode] > 0 ? rp(s[a.kode]) : ""}</td><td class="n">${s[a.kode] < 0 ? rp(-s[a.kode]) : ""}</td></tr>`).join("")
+          + `<tr class="total"><td colspan="2">TOTAL</td><td class="n">${rp(jumlah(ada, a => Math.max(0, s[a.kode])))}</td><td class="n">${rp(jumlah(ada, a => Math.max(0, -s[a.kode])))}</td></tr>`)}</div>`;
+      },
+      akun() {
+        const s = saldo("0000", HARI_INI), terpakai = new Set(semuaJurnal().flatMap(j => j.baris.map(b => b.akun)));
+        return kepala("Daftar Akun", `<button class="utama" data-aksi="akun">+ Akun baru</button>`, false) + `<div class="kartu">${tabel('<th>Kode</th><th>Nama akun</th><th>Kelompok</th><th class="n">Saldo hari ini</th><th></th>',
+          [...db.akun].sort((a, b) => a.kode.localeCompare(b.kode)).map(a => `<tr><td>${esc(a.kode)}</td><td>${esc(a.nama)}</td><td><span class="redup">${TIPE[a.tipe]}</span></td>
+            <td class="n">${rp((["utang", "utangPanjang", "modal", "pendapatan"].includes(a.tipe) ? -1 : 1) * (s[a.kode] || 0))}</td>
+            <td class="n"><button class="kecil" data-aksi="akun" data-id="${esc(a.kode)}">Ubah</button> ${terpakai.has(a.kode) || ["1-103", "2-102", "3-101"].includes(a.kode) ? "" : `<button class="kecil bahaya" data-aksi="hapusAkun" data-id="${esc(a.kode)}">Hapus</button>`}</td></tr>`).join(""))}</div>`;
+      },
+      pengaturan() {
+        const u = db.usaha;
+        return kepala("Pengaturan", "", false) + `<div class="dua"><div class="kartu"><h3>Data usaha (tampil di faktur)</h3><form class="isian" id="formUsaha">
+            <label>Nama usaha<input name="nama" value="${esc(u.nama)}" required maxlength="80"></label><label>Alamat<input name="alamat" value="${esc(u.alamat)}"></label>
+            <div class="kolom2"><label>Telepon<input name="telp" value="${esc(u.telp)}"></label><label>Nama pemilik<input name="pemilik" value="${esc(u.pemilik)}"></label></div>
+            <button class="utama">Simpan data usaha</button></form></div>
+          <div class="kartu"><h3>Data pembukuan</h3><div class="isian" style="display:grid;gap:8px">
+            <button data-aksi="saldoAwal">🏁 Isi saldo awal</button><button data-aksi="cadangkan">⬇️ Unduh cadangan</button>
+            <label>Pulihkan dari cadangan<input type="file" accept=".json" data-ubah="pulihkan"></label>
+            <button data-aksi="contoh">↺ Muat ulang data contoh</button><button class="bahaya" data-aksi="kosongkan">Kosongkan semua data</button>
+            <p class="redup">Untuk mulai dipakai sungguhan: kosongkan data, isi data usaha, lalu isi saldo awal.</p></div></div></div>`;
+      }
+    };
+
+    function render() {
+      const h = halaman(), fokus = document.activeElement?.matches("[data-cari]") ? document.activeElement.selectionStart : null;
+      $("#namaUsaha").textContent = db.usaha.nama || "Nama usaha belum diisi";
+      $("#menu").innerHTML = MENU.map(([id, n]) => `<a href="#${id}" ${id === h ? 'aria-current="page"' : ""}>${n}</a>`).join("");
+      $("#isi").innerHTML = HALAMAN[h]();
+      if (fokus !== null) { const c = $("[data-cari]"); c.focus(); c.setSelectionRange(fokus, fokus); }
+    }
+
+    /* ===== Formulir ===== */
+    const opsiAkun = (tipe, terpilih) => tipe.map(t => {
+      const isi = db.akun.filter(a => a.tipe === t);
+      return isi.length ? `<optgroup label="${TIPE[t]}">${isi.map(a => `<option value="${esc(a.kode)}" ${a.kode === terpilih ? "selected" : ""}>${esc(a.nama)}</option>`).join("")}</optgroup>` : "";
+    }).join("");
+    const BUKAN_KAS = Object.keys(TIPE).filter(t => t !== "kas");
+    const uang = (nama, nilai = 0, lain = "") => `<input name="${nama}" data-uang inputmode="numeric" autocomplete="off" value="${ribuan(nilai)}" ${lain}>`;
+    function bukaDialog(html) {
+      $("#dlgIsi").innerHTML = html;
+      if (!$("#dlg").open) $("#dlg").showModal();
+    }
+    const tutup = () => $("#dlg").close();
+
+    function formTransaksi(j, mode) {
+      const kas = db.akun.filter(a => a.tipe === "kas"), tipeKas = k => akun(k).tipe === "kas";
+      let d, k;
+      if (j && j.baris.length === 2) { d = j.baris.find(b => b.d); k = j.baris.find(b => b.k); }
+      mode ||= !j ? "masuk" : d && k && !j.awal ? (tipeKas(d.akun) ? (tipeKas(k.akun) ? "pindah" : "masuk") : tipeKas(k.akun) ? "keluar" : "jurnal") : "jurnal";
+      const nilai = d?.d || 0;
+      const barisJurnal = b => `<div class="baris-isi"><select aria-label="Akun">${opsiAkun(Object.keys(TIPE), b?.akun)}</select><input data-uang data-d inputmode="numeric" placeholder="Debit" aria-label="Debit" value="${ribuan(b?.d)}"><input data-uang data-k inputmode="numeric" placeholder="Kredit" aria-label="Kredit" value="${ribuan(b?.k)}"><button type="button" data-buang aria-label="Hapus baris">×</button></div>`;
+      const sederhana = {
+        masuk: `<div class="kolom2"><label>Masuk ke<select name="d">${opsiAkun(["kas"], d?.akun)}</select></label><label>Berasal dari<select name="k">${opsiAkun(BUKAN_KAS, k?.akun || "4-101")}</select></label></div>`,
+        keluar: `<div class="kolom2"><label>Dibayar dari<select name="k">${opsiAkun(["kas"], k?.akun)}</select></label><label>Dipakai untuk<select name="d">${opsiAkun(BUKAN_KAS, d?.akun || "6-199")}</select></label></div>`,
+        pindah: `<div class="kolom2"><label>Dari<select name="k">${opsiAkun(["kas"], k?.akun || kas[0]?.kode)}</select></label><label>Ke<select name="d">${opsiAkun(["kas"], d?.akun || kas[1]?.kode)}</select></label></div>`
+      };
+      bukaDialog(`<h3>${j ? "Ubah transaksi" : "Transaksi baru"}</h3>
+        <div class="tab">${[["masuk", "Uang masuk"], ["keluar", "Uang keluar"], ["pindah", "Pindah kas"], ["jurnal", "Jurnal manual"]].map(([v, n]) => `<button type="button" data-mode="${v}" aria-pressed="${v === mode}">${n}</button>`).join("")}</div>
+        <form class="isian" id="formTransaksi">
+          <label>Tanggal<input type="date" name="tgl" value="${j?.tgl || HARI_INI}" required></label>
+          ${mode === "jurnal" ? `<div class="jurnal isian" id="baris">${(j?.baris || [null, null]).map(barisJurnal).join("")}</div><button type="button" data-tambah>+ Tambah baris</button><p class="redup" id="selisih"></p>`
+            : `<label>Jumlah (Rp)${uang("jumlah", nilai, "required")}</label>${sederhana[mode]}`}
+          <label>Keterangan<input name="ket" value="${esc(j?.ket)}" required maxlength="200"></label>
+          <p class="salah" id="salah"></p><button class="utama">Simpan transaksi</button></form>`);
+      const form = $("#formTransaksi");
+      const bacaBaris = () => [...form.querySelectorAll("#baris .baris-isi")].map(x => ({ akun: x.querySelector("select").value, d: angkaDari(x.querySelector("[data-d]").value), k: angkaDari(x.querySelector("[data-k]").value) })).filter(b => b.d || b.k);
+      const hitung = () => {
+        if (mode !== "jurnal") return;
+        const b = bacaBaris(), debit = jumlah(b, x => x.d), kredit = jumlah(b, x => x.k);
+        $("#selisih").textContent = `Debit ${rp(debit)} · Kredit ${rp(kredit)} · ${debit === kredit ? "seimbang ✓" : "selisih " + rp(Math.abs(debit - kredit))}`;
+      };
+      hitung();
+      form.addEventListener("input", hitung);
+      form.addEventListener("click", e => {
+        if (e.target.closest("[data-tambah]")) $("#baris").insertAdjacentHTML("beforeend", barisJurnal());
+        if (e.target.closest("[data-buang]")) e.target.closest(".baris-isi").remove();
+        hitung();
+      });
+      $("#dlgIsi").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => formTransaksi(j, b.dataset.mode));
+      form.onsubmit = e => {
+        e.preventDefault();
+        const f = new FormData(form), galat = t => $("#salah").textContent = t;
+        let baris;
+        if (mode === "jurnal") {
+          baris = bacaBaris();
+          if (baris.length < 2 || baris.some(b => b.d && b.k)) return galat("Minimal 2 baris, tiap baris diisi debit atau kredit saja.");
+          if (jumlah(baris, b => b.d) !== jumlah(baris, b => b.k)) return galat("Total debit dan kredit harus sama.");
+        } else {
+          const n = angkaDari(f.get("jumlah"));
+          if (!n) return galat("Jumlah harus lebih dari nol.");
+          if (f.get("d") === f.get("k")) return galat("Akun asal dan tujuan tidak boleh sama.");
+          baris = [{ akun: f.get("d"), d: n, k: 0 }, { akun: f.get("k"), d: 0, k: n }];
+        }
+        const baru = { id: j?.id || idBaru(), tgl: f.get("tgl"), ket: f.get("ket").trim(), ...(j?.awal && { awal: true }), baris };
+        const i = db.jurnal.findIndex(x => x.id === baru.id);
+        if (i >= 0) db.jurnal[i] = baru; else db.jurnal.push(baru);
+        tutup();
+        simpan("Transaksi disimpan");
+      };
+    }
+
+    function nomorBaru() {
+      const tahun = HARI_INI.slice(0, 4), terbesar = Math.max(0, ...db.faktur.map(f => +(f.no.match(/(\d+)$/)?.[1] || 0)));
+      return `INV-${tahun}-${String(terbesar + 1).padStart(4, "0")}`;
+    }
+    function formFaktur(f) {
+      const barisBarang = i => `<div class="baris-isi"><input data-nama placeholder="Nama barang / jasa" aria-label="Nama barang atau jasa" value="${esc(i?.nama)}" maxlength="120"><input data-qty type="number" min="1" step="1" aria-label="Jumlah" value="${i?.qty || 1}"><input data-uang data-harga inputmode="numeric" placeholder="Harga" aria-label="Harga satuan" value="${ribuan(i?.harga)}"><button type="button" data-buang aria-label="Hapus baris">×</button></div>`;
+      const tempo = new Date();
+      tempo.setDate(tempo.getDate() + 14);
+      bukaDialog(`<h3>${f ? "Ubah " + esc(f.no) : "Faktur baru"}</h3><form class="isian" id="formFaktur">
+        <div class="kolom2"><label>Pelanggan<input name="pelanggan" value="${esc(f?.pelanggan)}" required maxlength="80"></label><label>No. WhatsApp (boleh kosong)<input name="wa" value="${esc(f?.wa)}" placeholder="628…" inputmode="numeric"></label></div>
+        <div class="kolom2"><label>Tanggal<input type="date" name="tgl" value="${f?.tgl || HARI_INI}" required></label><label>Jatuh tempo<input type="date" name="tempo" value="${f?.tempo || isoDari(tempo)}" required></label></div>
+        <div class="kolom2"><label>Masuk ke pendapatan<select name="akun">${opsiAkun(["pendapatan"], f?.akun || "4-102")}</select></label><label>Pajak (%)<input type="number" name="pajak" min="0" max="100" step="0.01" value="${f?.pajak || 0}"></label></div>
+        <div class="barang isian" id="barang">${(f?.item || [null]).map(barisBarang).join("")}</div>
+        <button type="button" data-tambah>+ Tambah barang</button><p id="total"></p><p class="salah" id="salah"></p><button class="utama">Simpan faktur</button></form>`);
+      const form = $("#formFaktur");
+      const baca = () => ({ pajak: Math.min(100, Math.max(0, Number(form.pajak.value) || 0)), item: [...form.querySelectorAll("#barang .baris-isi")].map(x => ({ nama: x.querySelector("[data-nama]").value.trim(), qty: Math.max(0, Math.round(Number(x.querySelector("[data-qty]").value) || 0)), harga: angkaDari(x.querySelector("[data-harga]").value) })).filter(i => i.nama && i.qty && i.harga) });
+      const hitung = () => { const n = nilaiFaktur(baca()); $("#total").innerHTML = `Subtotal ${rp(n.sub)} · Pajak ${rp(n.pajak)} · <b>Total ${rp(n.total)}</b>`; };
+      hitung();
+      form.addEventListener("input", hitung);
+      form.addEventListener("click", e => {
+        if (e.target.closest("[data-tambah]")) $("#barang").insertAdjacentHTML("beforeend", barisBarang());
+        if (e.target.closest("[data-buang]")) e.target.closest(".baris-isi").remove();
+        hitung();
+      });
+      form.onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(form), isi = baca();
+        if (!isi.item.length) return $("#salah").textContent = "Isi minimal satu barang dengan nama, jumlah, dan harga.";
+        if (d.get("tempo") < d.get("tgl")) return $("#salah").textContent = "Jatuh tempo tidak boleh sebelum tanggal faktur.";
+        const baru = { id: f?.id || idBaru(), no: f?.no || nomorBaru(), tgl: d.get("tgl"), tempo: d.get("tempo"), pelanggan: d.get("pelanggan").trim(), wa: d.get("wa").replace(/\D/g, ""), akun: d.get("akun"), ...isi, bayar: f?.bayar || null };
+        const i = db.faktur.findIndex(x => x.id === baru.id);
+        if (i >= 0) db.faktur[i] = baru; else db.faktur.push(baru);
+        tutup();
+        simpan("Faktur " + baru.no + " disimpan");
+      };
+    }
+
+    function formLunasi(f) {
+      bukaDialog(`<h3>Lunasi ${esc(f.no)}</h3><p>${esc(f.pelanggan)} · <b>${rp(nilaiFaktur(f).total)}</b></p><form class="isian" id="formLunas">
+        <label>Tanggal bayar<input type="date" name="tgl" value="${HARI_INI}" min="${f.tgl}" required></label>
+        <label>Uang masuk ke<select name="akun">${opsiAkun(["kas"], "1-102")}</select></label><button class="utama">Tandai lunas</button></form>`);
+      $("#formLunas").onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(e.target);
+        f.bayar = { tgl: d.get("tgl"), akun: d.get("akun") };
+        tutup();
+        simpan(f.no + " lunas");
+      };
+    }
+
+    function lihatFaktur(f) {
+      const n = nilaiFaktur(f), u = db.usaha;
+      const isi = `<h3>FAKTUR ${esc(f.no)}</h3><p><b>${esc(u.nama)}</b><br>${esc(u.alamat)}<br>${esc(u.telp)}</p>
+        <p style="margin:12px 0">Kepada: <b>${esc(f.pelanggan)}</b><br>Tanggal: ${tgl(f.tgl)} · Jatuh tempo: ${tgl(f.tempo)}<br>Status: ${f.bayar ? "Lunas, " + tgl(f.bayar.tgl) : "Belum dibayar"}</p>
+        ${tabel('<th>Barang / jasa</th><th class="n">Jml</th><th class="n">Harga</th><th class="n">Total</th>',
+          f.item.map(i => `<tr><td>${esc(i.nama)}</td><td class="n">${i.qty}</td><td class="n">${rp(i.harga)}</td><td class="n">${rp(i.qty * i.harga)}</td></tr>`).join("")
+          + (n.pajak ? `<tr><td colspan="3" class="n">Pajak ${f.pajak}%</td><td class="n">${rp(n.pajak)}</td></tr>` : "") + `<tr class="total"><td colspan="3" class="n">TOTAL</td><td class="n">${rp(n.total)}</td></tr>`)}
+        <p style="margin-top:28px" class="redup">Hormat kami,<br><br><br>${esc(u.pemilik)}</p>`;
+      bukaDialog(isi + `<div class="baris" style="margin-top:14px"><button class="utama" id="cetakFaktur">🖨️ Cetak / PDF</button>${f.bayar ? "" : `<button id="kirimWa">💬 Kirim tagihan via WhatsApp</button>`}</div>`);
+      $("#cetakFaktur").onclick = () => {
+        $("#cetak").innerHTML = isi;
+        document.body.classList.add("cetak-faktur");
+        tutup();
+        window.print();
+      };
+      const wa = $("#kirimWa");
+      if (wa) wa.onclick = () => {
+        const pesan = `Halo ${f.pelanggan}, berikut tagihan dari ${u.nama}.\nNomor: ${f.no}\nTotal: ${rp(n.total)}\nJatuh tempo: ${tgl(f.tempo)}\nTerima kasih.`;
+        window.open("https://wa.me/" + f.wa + "?text=" + encodeURIComponent(pesan), "_blank", "noopener");
+      };
+    }
+    window.addEventListener("afterprint", () => document.body.classList.remove("cetak-faktur"));
+
+    function formAkun(a) {
+      bukaDialog(`<h3>${a ? "Ubah akun" : "Akun baru"}</h3><form class="isian" id="formAkun">
+        <div class="kolom2"><label>Kode<input name="kode" value="${esc(a?.kode)}" required maxlength="12" ${a ? "readonly" : ""} placeholder="mis. 6-109"></label>
+        <label>Kelompok<select name="tipe" ${a ? "disabled" : ""}>${Object.entries(TIPE).map(([v, n]) => `<option value="${v}" ${v === (a?.tipe || "beban") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div>
+        <label>Nama akun<input name="nama" value="${esc(a?.nama)}" required maxlength="80"></label><p class="salah" id="salah"></p><button class="utama">Simpan akun</button></form>`);
+      $("#formAkun").onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(e.target), kode = d.get("kode").trim();
+        if (a) a.nama = d.get("nama").trim();
+        else {
+          if (db.akun.some(x => x.kode === kode)) return $("#salah").textContent = "Kode itu sudah dipakai.";
+          db.akun.push({ kode, nama: d.get("nama").trim(), tipe: d.get("tipe") });
+        }
+        tutup();
+        simpan("Akun disimpan");
+      };
+    }
+
+    function formSaldoAwal() {
+      const lama = db.jurnal.find(j => j.id === "saldo-awal");
+      const daftar = db.akun.filter(a => [...ASET, ...KEWAJIBAN].includes(a.tipe));
+      const nilaiLama = a => { const b = lama?.baris.find(x => x.akun === a.kode); return b ? b.d || b.k : 0; };
+      bukaDialog(`<h3>Saldo awal</h3><p class="redup">Isi posisi saat mulai memakai aplikasi. Selisih aset dan utang otomatis dicatat sebagai Modal Pemilik.</p><form class="isian" id="formAwal">
+        <label>Per tanggal<input type="date" name="tgl" value="${lama?.tgl || HARI_INI}" required></label>
+        <div class="kolom2">${daftar.map(a => `<label>${esc(a.nama)}${uang("a" + a.kode, nilaiLama(a))}</label>`).join("")}</div>
+        <p class="salah" id="salah"></p><button class="utama">Simpan saldo awal</button></form>`);
+      $("#formAwal").onsubmit = e => {
+        e.preventDefault();
+        const d = new FormData(e.target);
+        const baris = daftar.map(a => {
+          const n = angkaDari(d.get("a" + a.kode)), kredit = a.tipe !== "akumulasi" ? KEWAJIBAN.includes(a.tipe) : true;
+          return { akun: a.kode, d: kredit ? 0 : n, k: kredit ? n : 0 };
+        }).filter(b => b.d || b.k);
+        if (!baris.length) return $("#salah").textContent = "Isi minimal satu saldo.";
+        const selisih = jumlah(baris, b => b.d - b.k);
+        if (selisih) baris.push({ akun: "3-101", d: selisih < 0 ? -selisih : 0, k: selisih > 0 ? selisih : 0 });
+        db.jurnal = db.jurnal.filter(j => j.id !== "saldo-awal");
+        db.jurnal.push({ id: "saldo-awal", tgl: d.get("tgl"), ket: "Saldo awal", awal: true, baris });
+        tutup();
+        simpan("Saldo awal disimpan");
+      };
+    }
+
+    /* ===== Unduhan ===== */
+    function unduh(nama, isi, jenis) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([isi], { type: jenis }));
+      a.download = nama;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function unduhCsv() {
+      // Teks berawalan = + - @ diberi tanda petik supaya tidak dianggap rumus oleh Excel.
+      const sel = t => { t = t.trim().replace(/\s+/g, " "); if (/^[=+@]|^-(?!Rp)/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+      const baris = [...$("#isi").querySelectorAll("table tr")].map(tr => [...tr.cells].filter(td => !td.classList.contains("tanpa-cetak")).map(td => {
+        const salin = td.cloneNode(true);
+        salin.querySelectorAll("br").forEach(b => b.replaceWith(" | "));
+        const t = salin.textContent.trim();
+        return sel(/^-?Rp /.test(t) ? t.replace("Rp ", "").replace(/\./g, "") : t);
+      }).join(";"));
+      unduh(`${halaman()}-${HARI_INI}.csv`, "﻿" + baris.join("\r\n"), "text/csv");
+    }
+
+    /* ===== Tombol dan masukan ===== */
+    const AKSI = {
+      transaksi: () => formTransaksi(),
+      ubah: id => formTransaksi(db.jurnal.find(j => j.id === id)),
+      hapus(id) {
+        if (!confirm("Hapus transaksi ini? Tidak bisa dibatalkan.")) return;
+        db.jurnal = db.jurnal.filter(j => j.id !== id);
+        simpan("Transaksi dihapus");
+      },
+      faktur: id => formFaktur(db.faktur.find(f => f.id === id)),
+      lunasi: id => formLunasi(db.faktur.find(f => f.id === id)),
+      lihat: id => lihatFaktur(db.faktur.find(f => f.id === id)),
+      hapusFaktur(id) {
+        if (!confirm("Hapus faktur ini beserta catatan pelunasannya?")) return;
+        db.faktur = db.faktur.filter(f => f.id !== id);
+        simpan("Faktur dihapus");
+      },
+      akun: kode => formAkun(db.akun.find(a => a.kode === kode)),
+      hapusAkun(kode) {
+        if (!confirm("Hapus akun ini?")) return;
+        db.akun = db.akun.filter(a => a.kode !== kode);
+        simpan("Akun dihapus");
+      },
+      saldoAwal: formSaldoAwal,
+      csv: unduhCsv,
+      cetak: () => window.print(),
+      cadangkan: () => unduh(`cadangan-buku-rapi-${HARI_INI}.json`, JSON.stringify(db, null, 2), "application/json"),
+      contoh() {
+        if (!confirm("Ganti semua data dengan data contoh?")) return;
+        db = dataContoh();
+        simpan("Data contoh dimuat");
+      },
+      kosongkan() {
+        if (!confirm("Hapus SEMUA transaksi dan faktur? Unduh cadangan dulu kalau masih perlu.")) return;
+        db = { usaha: { nama: "", alamat: "", telp: "", pemilik: "" }, akun: akunDasar(), jurnal: [], faktur: [] };
+        simpan("Data dikosongkan");
+      }
+    };
+    $("#isi").addEventListener("click", e => {
+      const b = e.target.closest("[data-aksi]");
+      if (b) AKSI[b.dataset.aksi](b.dataset.id);
+    });
+    $("#isi").addEventListener("change", e => {
+      const apa = e.target.dataset.ubah;
+      if (apa === "periode") { aturPeriode(e.target.value); render(); }
+      else if (apa === "dari" || apa === "sampai") { if (e.target.value) periode[apa] = e.target.value; render(); }
+      else if (apa === "akunBuku") { akunBuku = e.target.value; render(); }
+      else if (apa === "pulihkan" && e.target.files[0]) {
+        e.target.files[0].text().then(t => {
+          const baru = bersihkan(JSON.parse(t));
+          if (!confirm("Ganti semua data sekarang dengan isi cadangan ini?")) return;
+          db = baru;
+          simpan("Cadangan dipulihkan");
+        }).catch(() => kabar("Berkas cadangan tidak bisa dibaca"));
+      }
+    });
+    $("#isi").addEventListener("input", e => { if (e.target.matches("[data-cari]")) { cari = e.target.value; render(); } });
+    $("#isi").addEventListener("submit", e => {
+      if (e.target.id !== "formUsaha") return;
+      e.preventDefault();
+      db.usaha = Object.fromEntries(new FormData(e.target));
+      simpan("Data usaha disimpan");
+    });
+    $("#isi").addEventListener("pointermove", e => {
+      const tip = $("#tip");
+      if (!tip) return;
+      const d = e.target.dataset?.tip;
+      tip.hidden = !d;
+      if (!d) return;
+      const [nama, masuk, keluar] = d.split("|");
+      tip.innerHTML = `<b>${nama}</b><br>Pendapatan ${rp(+masuk)}<br>Beban ${rp(+keluar)}<br>Laba ${rp(masuk - keluar)}`;
+      tip.style.left = Math.min(80, Math.max(20, +e.target.dataset.x)) + "%";
+    });
+    document.addEventListener("input", e => {
+      if (!e.target.matches("[data-uang]")) return;
+      e.target.value = ribuan(angkaDari(e.target.value));
+    }, true);
+    $("#dlg .tutup").onclick = tutup;
+    addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+    if (window.self !== window.top) $("#balik").hidden = true;
+    render();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lini Busana - Ruang Coba 3D</title>
+  <meta name="description" content="Lini Busana: coba dulu busananya di karakter 3D, baru pesan.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    [hidden] { display: none !important }
+    html { scroll-behavior: smooth }
+    body { background: #fff; color: #111; font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.6 }
+    button { font: inherit; color: inherit; cursor: pointer }
+    .info { background: #0a0b10; color: #e9ebf3; font-size: 14px; padding: 10px 16px; text-align: center }
+    .info a { color: #22d3ee }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-weight: 700; font-size: 20px }
+    nav a { font-size: 14px; font-weight: 400; color: inherit }
+
+    .coba { display: grid; grid-template-columns: 1.05fr 1fr; gap: 36px; align-items: start }
+    .panggung { position: sticky; top: 12px; height: calc(100vh - 140px); min-height: 460px; max-height: 780px;
+      background: #f3f3f1; overflow: hidden }
+    .panggung canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y }
+    .panggung canvas:active { cursor: grabbing }
+    .status { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-size: 14px }
+    .alat { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap }
+    .label3d { position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; letter-spacing: .08em }
+
+    h1 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15 }
+    .sub { margin: 12px 0 8px; opacity: .8 }
+    h2 { margin-bottom: 18px }
+    h3 { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin: 22px 0 8px }
+    .pilihan { display: flex; flex-wrap: wrap; gap: 8px }
+    .chip { background: #fff; border: 1px solid #111; padding: 7px 14px; font-size: 14px }
+    .chip[aria-pressed="true"] { background: #111; color: #fff }
+    .warna { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #bbb }
+    .warna[aria-pressed="true"] { outline: 2px solid #111; outline-offset: 3px }
+    .produk { display: grid; gap: 8px; margin-top: 12px }
+    .produk button { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: #f3f3f1;
+      border: 2px solid transparent; padding: 12px 14px; text-align: left }
+    .produk button[aria-pressed="true"] { border-color: #111 }
+    .ringkasan { border-top: 2px solid #111; margin-top: 26px; padding-top: 14px }
+    .ringkasan ul { list-style: none; font-size: 14px }
+    .ringkasan li, .total { display: flex; justify-content: space-between; gap: 12px }
+    .total { font-weight: 700; font-size: 20px; margin: 10px 0 14px }
+    .tombol { display: inline-block; background: #111; color: #fff; border: 0; padding: 14px 26px; font-weight: 700; text-decoration: none }
+    .catatan { font-size: 13px; opacity: .7; margin-top: 10px }
+
+    .koleksi { padding-top: 56px }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px }
+    .item { background: #f3f3f1; padding: 24px; text-align: center }
+    .item div { font-size: 48px }
+    .item .chip { margin-top: 12px; background: transparent }
+    footer { padding: 48px 0 32px; text-align: center; opacity: .7; font-size: 14px }
+
+    @media (max-width: 800px) {
+      .coba { grid-template-columns: 1fr; gap: 20px }
+      .panggung { top: 0; height: 52vh; min-height: 320px; z-index: 2 }
+    }
+  </style>
+</head>
+
+<body>
+  <p class="info">Ini contoh desain, nama usaha dan harganya fiktif. <a id="balik" href="promosi.html#layanan">Kembali</a></p>
+  <div class="wrap">
+    <nav><span>LINI BUSANA</span><a href="#koleksi">Toko Pakaian</a></nav>
+
+    <main class="coba">
+      <div class="panggung" id="panggung">
+        <span class="label3d">RUANG COBA 3D · geser untuk memutar</span>
+        <p class="status" id="status">Memuat ruang coba 3D…</p>
+        <div class="alat">
+          <button type="button" class="chip" id="kiri" aria-label="Putar ke kiri">⟲</button>
+          <button type="button" class="chip" id="otomatis" aria-pressed="true">Putar otomatis</button>
+          <button type="button" class="chip" id="dekat" aria-pressed="false">Perbesar</button>
+          <button type="button" class="chip" id="kanan" aria-label="Putar ke kanan">⟳</button>
+        </div>
+      </div>
+
+      <div>
+        <h1>Pakaian simpel untuk dipakai setiap hari</h1>
+        <p class="sub">Coba dulu di karaktermu, kalau cocok baru pesan.</p>
+
+        <h3>Dresscode</h3>
+        <div class="pilihan" id="dresscode"></div>
+        <h3>Karakter</h3>
+        <div class="pilihan" id="model"></div>
+        <h3>Warna kulit</h3>
+        <div class="pilihan" id="kulit"></div>
+        <h3>Pilih busana</h3>
+        <div class="pilihan" id="kategori"></div>
+        <div class="produk" id="produk"></div>
+        <h3 id="judulWarna">Warna</h3>
+        <div class="pilihan" id="warna"></div>
+        <h3>Ukuran</h3>
+        <div class="pilihan" id="ukuran"></div>
+
+        <div class="ringkasan">
+          <ul id="dipakai"></ul>
+          <p class="total"><span>Total</span><span id="total"></span></p>
+          <button type="button" class="tombol" id="pesan">Pesan via WhatsApp</button>
+          <p class="catatan" id="infoPesan" role="status">Tampilan 3D hanya gambaran. Cek tabel ukuran sebelum memesan.</p>
+        </div>
+      </div>
+    </main>
+
+    <section class="koleksi" id="koleksi">
+      <h2>Koleksi Terbaru</h2>
+      <div class="grid" id="daftar"></div>
+    </section>
+    <footer>© LINI BUSANA</footer>
+  </div>
+
+  <script src="karakter3d.js"></script>
+  <script type="module">
+    /* ===== GANTI ISI TOKO DI SINI ===== */
+    const PROFIL = { whatsapp: "" }; // contoh: 6281234567890
+    const HITAM = ["Hitam", "#222226"], PUTIH = ["Putih", "#f4f3ee"], NAVY = ["Navy", "#25355e"];
+    const PRODUK = [
+      { id: "kaos", jenis: "atasan", ikon: "👕", nama: "Kaos Polos", harga: 65000, warna: [PUTIH, HITAM, ["Hijau", "#74c48a"], ["Merah", "#c4453c"], NAVY] },
+      { id: "kemeja", jenis: "atasan", ikon: "👔", nama: "Kemeja Lengan Panjang", harga: 129000, warna: [["Biru Muda", "#a3c2ea"], PUTIH, ["Sage", "#9caf94"], HITAM] },
+      { id: "hoodie", jenis: "atasan", ikon: "🧶", nama: "Hoodie Basic", harga: 175000, warna: [["Abu", "#9a9da3"], HITAM, ["Cokelat", "#8b6a52"], ["Lilac", "#b8a5d6"]] },
+      { id: "dress", jenis: "dress", ikon: "👗", nama: "Dress Harian", harga: 149000, khusus: "p", warna: [["Biru", "#3f74d1"], ["Pink", "#e79ab0"], ["Mustard", "#d9a62e"], HITAM] },
+      { id: "gaun", jenis: "dress", ikon: "✨", nama: "Gaun Pesta", harga: 259000, khusus: "p", warna: [["Maroon", "#7b1f35"], ["Emerald", "#14684f"], NAVY, HITAM] },
+      { id: "jeans", jenis: "bawahan", ikon: "👖", nama: "Celana Jeans", harga: 179000, warna: [["Denim", "#4b6a94"], ["Denim Tua", "#2c3e5c"], HITAM] },
+      { id: "chino", jenis: "bawahan", ikon: "👖", nama: "Celana Chino", harga: 159000, warna: [["Krem", "#c9b593"], NAVY, ["Olive", "#6b6f47"], HITAM] },
+      { id: "pendek", jenis: "bawahan", ikon: "🩳", nama: "Celana Pendek", harga: 85000, warna: [["Krem", "#c9b593"], HITAM, NAVY] },
+      { id: "rok", jenis: "bawahan", ikon: "🎀", nama: "Rok Plisket", harga: 119000, khusus: "p", warna: [["Krem", "#d8c6a5"], HITAM, ["Pink", "#e79ab0"], ["Sage", "#9caf94"]] },
+      { id: "jaket", jenis: "jaket", ikon: "🧥", nama: "Jaket Ringan", harga: 189000, warna: [["Camel", "#c8955c"], HITAM, NAVY, ["Olive", "#6b6f47"]] },
+      { id: "sneakers", jenis: "sepatu", ikon: "👟", nama: "Sneakers Kanvas", harga: 199000, warna: [PUTIH, HITAM, ["Merah", "#c4453c"]] },
+      { id: "formal", jenis: "sepatu", ikon: "👞", nama: "Sepatu Formal", harga: 229000, warna: [HITAM, ["Cokelat", "#5a3725"]] }
+    ];
+    const JENIS = [["atasan", "Atasan"], ["dress", "Dress"], ["bawahan", "Bawahan"], ["jaket", "Jaket"], ["sepatu", "Sepatu"]];
+    // Setiap baris: [id produk, urutan warna]. "p" = perempuan, "l" = laki-laki.
+    const DRESSCODE = [
+      ["Kasual", { p: [["kaos", 0], ["jeans", 0], ["sneakers", 0]], l: [["kaos", 4], ["jeans", 0], ["sneakers", 0]] }],
+      ["Kantor", { p: [["kemeja", 1], ["rok", 1], ["formal", 0]], l: [["kemeja", 0], ["chino", 1], ["formal", 1]] }],
+      ["Pesta", { p: [["gaun", 0], ["formal", 0]], l: [["kemeja", 1], ["chino", 3], ["jaket", 1], ["formal", 0]] }],
+      ["Jalan santai", { p: [["dress", 0], ["sneakers", 0]], l: [["kaos", 2], ["pendek", 0], ["sneakers", 0]] }],
+      ["Cuaca dingin", { p: [["hoodie", 3], ["jeans", 1], ["sneakers", 0]], l: [["hoodie", 0], ["jeans", 1], ["jaket", 3], ["sneakers", 1]] }]
+    ];
+    const KULIT = [["Terang", "#f6cfae"], ["Sawo matang", "#c98e65"], ["Gelap", "#8a5a3d"]];
+    const UKURAN = ["S", "M", "L", "XL"];
+
+    const $ = id => document.getElementById(id);
+    const rupiah = n => "Rp " + n.toLocaleString("id-ID");
+    const cari = id => PRODUK.find(p => p.id === id);
+    const state = { model: "p", kulit: 0, ukuran: "M", tab: "atasan", dress: null, pakai: {}, aktif: "kaos" };
+
+    // Aturan padu padan: dress menggantikan atasan + bawahan, jadi karakter selalu berpakaian lengkap.
+    function pakai(id, warna = 0) {
+      const p = cari(id), o = state.pakai;
+      o[p.jenis] = { id, warna };
+      if (p.jenis === "dress") { delete o.atasan; delete o.bawahan; }
+      if (p.jenis === "atasan") { delete o.dress; o.bawahan ||= { id: "jeans", warna: 0 }; }
+      if (p.jenis === "bawahan") { delete o.dress; o.atasan ||= { id: "kaos", warna: 0 }; }
+      state.aktif = id;
+      state.tab = p.jenis;
+    }
+
+    function pakaiDresscode(nama) {
+      state.pakai = {};
+      const daftar = DRESSCODE.find(d => d[0] === nama)[1][state.model];
+      daftar.forEach(([id, warna]) => pakai(id, warna));
+      state.dress = nama;
+      state.aktif = daftar[0][0];
+      state.tab = cari(state.aktif).jenis;
+    }
+
+    function tombol(teks, aktif, klik, cls = "chip") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = cls;
+      b.textContent = teks;
+      b.setAttribute("aria-pressed", aktif);
+      b.addEventListener("click", klik);
+      return b;
+    }
+
+    let gambar3D = () => {}, putarPenuh = () => {};
+
+    function tampil() {
+      const ubah = fn => () => { fn(); tampil(); };
+      $("dresscode").replaceChildren(...DRESSCODE.map(([n]) =>
+        tombol(n, state.dress === n, ubah(() => { pakaiDresscode(n); putarPenuh(); }))));
+      $("model").replaceChildren(...[["p", "Perempuan"], ["l", "Laki-laki"]].map(([id, n]) =>
+        tombol(n, state.model === id, ubah(() => {
+          state.model = id;
+          if (state.dress) pakaiDresscode(state.dress);
+          else if (id === "l" && (state.pakai.dress || state.pakai.bawahan?.id === "rok")) pakaiDresscode("Kasual");
+        }))));
+      $("kulit").replaceChildren(...KULIT.map(([n, hex], i) => {
+        const b = tombol("", state.kulit === i, ubah(() => state.kulit = i), "warna");
+        b.style.background = hex;
+        b.title = n;
+        b.setAttribute("aria-label", n);
+        return b;
+      }));
+
+      const boleh = p => !p.khusus || p.khusus === state.model;
+      const jenisAda = JENIS.filter(([j]) => PRODUK.some(p => p.jenis === j && boleh(p)));
+      if (!jenisAda.some(([j]) => j === state.tab)) state.tab = "atasan";
+      $("kategori").replaceChildren(...jenisAda.map(([j, n]) =>
+        tombol(n, state.tab === j, ubah(() => { state.tab = j; state.aktif = state.pakai[j]?.id; }))));
+
+      $("produk").replaceChildren(...PRODUK.filter(p => p.jenis === state.tab && boleh(p)).map(p => {
+        const dipakai = state.pakai[p.jenis]?.id === p.id;
+        const b = tombol("", dipakai, ubah(() => {
+          state.dress = null;
+          if (p.jenis === "jaket" && dipakai) { delete state.pakai.jaket; state.aktif = null; }
+          else pakai(p.id, state.pakai[p.jenis]?.id === p.id ? state.pakai[p.jenis].warna : 0);
+        }), "");
+        const nama = document.createElement("span"), harga = document.createElement("b");
+        nama.textContent = p.ikon + " " + p.nama + (p.jenis === "jaket" && dipakai ? " (ketuk untuk lepas)" : "");
+        harga.textContent = rupiah(p.harga);
+        b.append(nama, harga);
+        return b;
+      }));
+
+      const aktif = state.pakai[state.tab];
+      $("judulWarna").hidden = $("warna").hidden = !aktif;
+      if (aktif) {
+        const p = cari(aktif.id);
+        $("judulWarna").textContent = "Warna: " + p.warna[aktif.warna][0];
+        $("warna").replaceChildren(...p.warna.map(([n, hex], i) => {
+          const b = tombol("", aktif.warna === i, ubah(() => { aktif.warna = i; state.dress = null; }), "warna");
+          b.style.background = hex;
+          b.title = n;
+          b.setAttribute("aria-label", n);
+          return b;
+        }));
+      }
+      $("ukuran").replaceChildren(...UKURAN.map(u => tombol(u, state.ukuran === u, ubah(() => state.ukuran = u))));
+
+      const item = Object.values(state.pakai).map(({ id, warna }) => ({ ...cari(id), namaWarna: cari(id).warna[warna][0] }));
+      $("dipakai").replaceChildren(...item.map(p => {
+        const li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+        a.textContent = p.nama + " · " + p.namaWarna;
+        b.textContent = rupiah(p.harga);
+        li.append(a, b);
+        return li;
+      }));
+      $("total").textContent = rupiah(item.reduce((n, p) => n + p.harga, 0));
+      $("pesan").onclick = () => {
+        if (!PROFIL.whatsapp) { $("infoPesan").textContent = "Ini website contoh: nomor WhatsApp belum diisi."; return; }
+        const teks = "Halo, saya mau pesan (ukuran " + state.ukuran + "):\n" +
+          item.map(p => "- " + p.nama + " " + p.namaWarna + " " + rupiah(p.harga)).join("\n") + "\nTotal " + $("total").textContent;
+        window.open("https://wa.me/" + PROFIL.whatsapp + "?text=" + encodeURIComponent(teks), "_blank", "noopener");
+      };
+      gambar3D();
+    }
+
+    $("daftar").append(...PRODUK.map(p => {
+      const box = document.createElement("div");
+      box.className = "item";
+      [["div", p.ikon], ["h4", p.nama], ["p", rupiah(p.harga)]].forEach(([tag, teks]) => {
+        const el = document.createElement(tag);
+        el.textContent = teks;
+        box.append(el);
+      });
+      box.append(tombol("Coba di karakter", false, () => {
+        if (p.khusus) state.model = p.khusus;
+        state.dress = null;
+        pakai(p.id);
+        tampil();
+        $("panggung").parentElement.scrollIntoView();
+      }));
+      return box;
+    }));
+    if (window.self !== window.top) $("balik").hidden = true;
+    pakaiDresscode("Kasual");
+    tampil();
+
+    /* ===== KARAKTER 3D ===== */
+    async function mulai3D() {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+      const panggung = $("panggung");
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      panggung.prepend(renderer.domElement);
+      $("status").hidden = true;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#f3f3f1");
+      const kamera = new THREE.PerspectiveCamera(30, 1, .1, 50);
+      scene.add(new THREE.HemisphereLight("#ffffff", "#a89f95", 1.9));
+      const matahari = new THREE.DirectionalLight("#fff4e8", 1.7);
+      matahari.position.set(2.2, 4.6, 3.6);
+      const tepian = new THREE.DirectionalLight("#dfe8ff", 1.1);
+      tepian.position.set(-3, 3.5, -3);
+      scene.add(tepian);
+      matahari.castShadow = true;
+      matahari.shadow.mapSize.set(2048, 2048);
+      Object.assign(matahari.shadow.camera, { left: -2, right: 2, top: 4.2, bottom: -1 });
+      matahari.shadow.bias = -.002;
+      matahari.shadow.normalBias = .03;
+      scene.add(matahari);
+      const lantai = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, .08, 64), new THREE.MeshStandardMaterial({ color: "#ffffff" }));
+      lantai.position.y = -.05;
+      lantai.receiveShadow = true;
+      scene.add(lantai);
+
+      let orang = new THREE.Group();
+      scene.add(orang);
+
+      function bangun() {
+        orang.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+        const putarSekarang = orang.rotation.y;
+        scene.remove(orang);
+        const pakaiHex = Object.fromEntries(Object.entries(state.pakai)
+          .map(([slot, { id, warna }]) => [slot, { id, hex: cari(id).warna[warna][1] }]));
+        orang = window.buatKarakter(THREE, {
+          model: state.model, kulit: KULIT[state.kulit][1], longgar: UKURAN.indexOf(state.ukuran) * .007, pakai: pakaiHex
+        });
+        orang.rotation.y = putarSekarang;
+        scene.add(orang);
+      }
+
+      /* ----- Kamera dan putaran ----- */
+      let tujuan = 0, otomatis = true, perbesar = false, seretX = null, lompat = 0;
+      const fokus = { y: 1.72, jarak: 7.4 };
+      const aturOtomatis = v => { otomatis = v; $("otomatis").setAttribute("aria-pressed", v); };
+      const geser = d => { aturOtomatis(false); tujuan += d; };
+      $("kiri").onclick = () => geser(-Math.PI / 4);
+      $("kanan").onclick = () => geser(Math.PI / 4);
+      $("otomatis").onclick = () => aturOtomatis(!otomatis);
+      $("dekat").onclick = () => { perbesar = !perbesar; $("dekat").setAttribute("aria-pressed", perbesar); };
+      const layar = renderer.domElement;
+      layar.setAttribute("aria-label", "Karakter 3D yang memakai busana pilihanmu");
+      layar.addEventListener("pointerdown", e => { seretX = e.clientX; aturOtomatis(false); layar.setPointerCapture(e.pointerId); });
+      layar.addEventListener("pointermove", e => {
+        if (seretX === null) return;
+        tujuan += (e.clientX - seretX) * .012;
+        seretX = e.clientX;
+      });
+      for (const jenis of ["pointerup", "pointercancel"]) layar.addEventListener(jenis, () => seretX = null);
+
+      new ResizeObserver(() => {
+        renderer.setSize(panggung.clientWidth, panggung.clientHeight, false);
+        kamera.aspect = panggung.clientWidth / panggung.clientHeight;
+        kamera.updateProjectionMatrix();
+      }).observe(panggung);
+
+      gambar3D = () => { bangun(); lompat = 1; };
+      putarPenuh = () => tujuan += Math.PI * 2;
+      bangun();
+
+      let sebelum = performance.now();
+      renderer.setAnimationLoop(kini => {
+        const dt = Math.min((kini - sebelum) / 1000, .05);
+        sebelum = kini;
+        if (otomatis) tujuan += dt * .5;
+        orang.rotation.y += (tujuan - orang.rotation.y) * Math.min(1, dt * 7);
+        lompat = Math.max(0, lompat - dt * 3.5);
+        orang.position.y = Math.sin(lompat * Math.PI) * .07;
+        // Di panggung yang sempit, kamera mundur supaya karakter tidak terpotong.
+        const jarak = perbesar ? 3.4 : Math.max(7.4, 2 / (kamera.aspect * .536));
+        fokus.y += ((perbesar ? 2.8 : 1.72) - fokus.y) * Math.min(1, dt * 6);
+        fokus.jarak += (jarak - fokus.jarak) * Math.min(1, dt * 6);
+        kamera.position.set(0, fokus.y + .25, fokus.jarak);
+        kamera.lookAt(0, fokus.y, 0);
+        renderer.render(scene, kamera);
+      });
+    }
+    mulai3D().catch(() => {
+      $("status").hidden = false;
+      $("status").textContent = "Ruang coba 3D tidak bisa dimuat. Cek koneksi internet, lalu muat ulang halaman.";
+    });
+  </script>
+</body>
+
+</html>

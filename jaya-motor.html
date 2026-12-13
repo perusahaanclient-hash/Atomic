@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jaya Motor - Keliling Kota 3D</title>
+  <meta name="description" content="Jaya Motor: servis ringan, ganti oli, dan ganti ban. Jelajahi layanannya sambil berkendara keliling kota.">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    [hidden] { display: none !important }
+    body { background: #15171c; color: #f4f4f4; font-family: Verdana, system-ui, sans-serif; line-height: 1.6 }
+    body.bermain { overflow: hidden }
+    button, select { font: inherit; cursor: pointer }
+    button, .tombol { display: inline-block; border: 0; border-radius: 8px; background: #22252d; color: #f4f4f4; padding: 9px 16px; font-weight: 700; text-decoration: none }
+    .utama { background: #f5b700; color: #15171c }
+
+    #layar { position: fixed; inset: 0; width: 100%; height: 100%; display: block }
+    #awal { position: fixed; inset: 0; overflow: auto; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px;
+      text-align: center; background: linear-gradient(90deg, rgba(21, 23, 28, .9), rgba(21, 23, 28, .55)) }
+    #awal h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.15; max-width: 720px }
+    .baris { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: end }
+    label { display: grid; gap: 4px; font-size: 12px; text-align: left }
+    select { background: #22252d; color: #f4f4f4; border: 1px solid #454a57; border-radius: 8px; padding: 8px 10px }
+    .warna { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0 }
+    .warna[aria-pressed="true"] { outline: 4px solid #f5b700; outline-offset: 2px }
+    .kecil { font-size: 12px; opacity: .8; max-width: 560px }
+
+    #hud { position: fixed; inset: 0; pointer-events: none }
+    #hud>* { position: absolute; pointer-events: auto }
+    #tujuan { left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 55% }
+    #alat { right: 10px; top: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 45% }
+    #hud button { padding: 6px 11px; font-size: 12px; background: rgba(21, 23, 28, .85) }
+    #hud button.sudah { color: #8ee6a0 }
+    #info { left: 50%; top: 58px; transform: translateX(-50%); background: rgba(21, 23, 28, .8); border-radius: 99px; padding: 4px 14px;
+      font-size: 12px; white-space: nowrap }
+    #peta { left: 10px; bottom: 10px; width: 170px; height: 170px; border-radius: 10px; border: 2px solid #f5b700 }
+    #speedo { right: 14px; bottom: 14px; font-size: 34px; font-weight: 700; text-shadow: 0 2px 6px #000; pointer-events: none }
+    #speedo small { font-size: 12px }
+    #petunjuk { left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(21, 23, 28, .8); border-radius: 99px; padding: 4px 14px;
+      font-size: 11px; white-space: nowrap }
+    #sentuh { display: none; left: 0; right: 0; bottom: 190px; padding: 0 10px; justify-content: space-between; pointer-events: none }
+    #sentuh div { display: flex; gap: 10px; pointer-events: auto }
+    #sentuh button { width: 60px; height: 60px; border-radius: 50%; font-size: 22px; touch-action: none; user-select: none; -webkit-user-select: none }
+    @media (pointer: coarse), (max-width: 760px) {
+      #sentuh { display: flex }
+      #petunjuk { display: none }
+      #peta { width: 110px; height: 110px }
+      #tujuan { max-width: 100% }
+      #alat { top: auto; bottom: 66px; max-width: 70% }
+      #info { top: auto; bottom: 138px }
+    }
+
+    dialog { margin: auto; width: min(460px, calc(100% - 24px)); max-height: 86vh; background: #22252d; color: #f4f4f4; border: 2px solid #f5b700;
+      border-radius: 12px; padding: 22px }
+    dialog::backdrop { background: rgba(0, 0, 0, .6) }
+    .tutup { float: right; padding: 2px 12px; background: #15171c }
+    dialog h2 { margin-bottom: 8px }
+    dialog .harga { color: #f5b700; font-size: 22px; font-weight: 700; margin: 8px 0 14px }
+    dialog label { margin-top: 12px }
+
+    #biasa { min-height: 100vh }
+    .info { background: #0a0b10; color: #e9ebf3; font: 14px system-ui, sans-serif; padding: 10px 16px; text-align: center }
+    .info a { color: #22d3ee }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-weight: 700; font-size: 20px }
+    header { padding: 56px 0; max-width: 640px }
+    header h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15 }
+    header p { margin: 16px 0 28px; opacity: .8 }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 18px }
+    .item { background: #22252d; border-radius: 8px; padding: 24px; text-align: center }
+    .item div { font-size: 48px }
+    footer { padding: 48px 0 32px; text-align: center; opacity: .7; font-size: 14px }
+  </style>
+</head>
+
+<body class="bermain">
+  <canvas id="layar" tabindex="0" aria-label="Game berkendara keliling kota"></canvas>
+
+  <div id="awal">
+    <p><b>🔧 JAYA MOTOR</b></p>
+    <h1>Motor sehat, perjalanan lancar</h1>
+    <p>Naik motor atau mobil, keliling kota, dan temukan layanan kami.</p>
+    <p class="kecil">Warna kendaraan</p>
+    <div class="baris" id="warnaMotor"></div>
+    <div class="baris pengaturan"></div>
+    <div class="baris">
+      <button type="button" class="utama" id="mulai" disabled>Memuat kota…</button>
+      <button type="button" data-biasa>Lihat versi biasa</button>
+    </div>
+    <p class="kecil">Resolusi lebih tinggi lebih tajam tetapi lebih berat. Di layar yang bukan 4K, pilihan 4K tidak setajam layar 4K asli.</p>
+    <p class="kecil">Contoh desain website. Nama usaha dan harga di sini fiktif. <a id="balik" href="promosi.html#layanan" style="color:#22d3ee">Kembali</a></p>
+  </div>
+
+  <div id="hud" hidden>
+    <div id="tujuan"></div>
+    <div id="alat">
+      <button type="button" id="bukaSetelan">⚙️ Pengaturan</button>
+      <button type="button" id="kamera">🎥 Kamera</button>
+      <button type="button" id="klakson">📣 Klakson</button>
+      <button type="button" id="suara" aria-label="Nyalakan atau matikan suara">🔊</button>
+      <button type="button" data-biasa>📄 Versi biasa</button>
+    </div>
+    <span id="info"></span>
+    <canvas id="peta" width="340" height="340" aria-label="Peta kota"></canvas>
+    <div id="speedo">0 <small>km/j</small></div>
+    <span id="petunjuk">W/↑ gas · S/↓ rem · A D/← → belok · Shift ngebut · H klakson · R kembali ke jalan</span>
+    <div id="sentuh">
+      <div><button type="button" data-tahan="kiri" aria-label="Belok kiri">◀</button><button type="button" data-tahan="kanan" aria-label="Belok kanan">▶</button></div>
+      <div><button type="button" data-tahan="mundur" aria-label="Rem">▼</button><button type="button" data-tahan="maju" aria-label="Gas">▲</button></div>
+    </div>
+  </div>
+
+  <div id="biasa" hidden>
+    <p class="info">Ini contoh desain, nama usaha dan harganya fiktif.</p>
+    <div class="wrap">
+      <nav><span>Jaya Motor</span><button type="button" id="keGame">🏍️ Mode game</button></nav>
+      <header>
+        <h1>Motor sehat, perjalanan lancar</h1>
+        <p>Servis rutin, ganti oli, dan perbaikan dengan biaya dijelaskan di awal.</p>
+        <button type="button" class="utama" data-tanya="servis motor">Tanya Servis</button>
+      </header>
+      <h2>Daftar Jasa</h2>
+      <div class="grid">
+        <div class="item"><div>🔧</div><h3>Servis Ringan</h3><p>Rp 50.000</p></div>
+        <div class="item"><div>🛢️</div><h3>Ganti Oli</h3><p>Mulai Rp 45.000</p></div>
+        <div class="item"><div>🛞</div><h3>Ganti Ban</h3><p>Sesuai tipe</p></div>
+      </div>
+      <footer>© Jaya Motor</footer>
+    </div>
+  </div>
+
+  <dialog id="panel">
+    <form method="dialog"><button class="tutup" aria-label="Tutup">×</button></form>
+    <div id="isiPanel"></div>
+  </dialog>
+  <dialog id="setelan">
+    <form method="dialog"><button class="tutup" aria-label="Tutup">×</button></form>
+    <h2>Pengaturan</h2>
+    <div class="pengaturan"></div>
+  </dialog>
+
+  <script type="module">
+    /* ===== GANTI ISI BENGKEL DI SINI ===== */
+    const PROFIL = { whatsapp: "" }; // contoh: 6281234567890
+    // blok = posisi di kota: [kolom, baris] dari 0 sampai 5.
+    const TEMPAT = [
+      { id: "bengkel", ikon: "🏠", nama: "Jaya Motor", blok: [2, 3], warna: "#f5b700", harga: "Buka Senin - Sabtu", isi: "Bengkel motor untuk servis rutin, ganti oli, dan perbaikan. Biaya dijelaskan di awal." },
+      { id: "servis", ikon: "🔧", nama: "Servis Ringan", blok: [4, 2], warna: "#4d96ff", harga: "Rp 50.000", isi: "Cek dan setel rem, rantai, busi, serta filter udara." },
+      { id: "oli", ikon: "🛢️", nama: "Ganti Oli", blok: [1, 1], warna: "#43c277", harga: "Mulai Rp 45.000", isi: "Oli mesin diganti sesuai tipe motor kamu." },
+      { id: "ban", ikon: "🛞", nama: "Ganti Ban", blok: [4, 4], warna: "#ff6b6b", harga: "Sesuai tipe", isi: "Ban depan atau belakang, sekaligus cek tekanan angin." },
+      { id: "tanya", ikon: "💬", nama: "Tanya Servis", blok: [1, 4], warna: "#b983ff", harga: "Konsultasi gratis", isi: "Ceritakan keluhan motor kamu, kami bantu perkirakan penanganannya." }
+    ];
+    const RESOLUSI = [["auto", "Otomatis (ikut layar)", 0], ["720", "HD (720p)", 720], ["1080", "Full HD (1080p)", 1080], ["1440", "2K (1440p)", 1440], ["2160", "4K (2160p)", 2160]];
+    const GRAFIK = [["rendah", "Rendah (HP / laptop lama)"], ["sedang", "Sedang"], ["tinggi", "Tinggi"]];
+    const RAMAI = [["50", "Sepi"], ["120", "Ramai"], ["220", "Sangat ramai"]];
+    const WARNA = ["#d63a2f", "#f5b700", "#2f6fd6", "#20242c", "#f1f1ee", "#2fa36b"];
+
+    const $ = id => document.getElementById(id);
+    let simpan = {};
+    try { simpan = JSON.parse(localStorage.getItem("jayaMotor")) || {}; } catch { }
+    const setel = { res: "auto", grafik: "sedang", ramai: "120", warna: WARNA[0], kendaraan: "motor", ...simpan };
+    const catat = () => { try { localStorage.setItem("jayaMotor", JSON.stringify(setel)); } catch { } };
+    let terapkan = () => { };
+
+    /* ----- Menu, pengaturan, dan versi biasa (tetap jalan walau 3D gagal dimuat) ----- */
+    for (const wadah of document.querySelectorAll(".pengaturan")) {
+      for (const [kunci, judul, pilihan] of [["kendaraan", "Kendaraan", [["motor", "🏍️ Motor"], ["mobil", "🚗 Mobil"]]], ["res", "Resolusi", RESOLUSI], ["grafik", "Kualitas grafis", GRAFIK], ["ramai", "Lalu lintas", RAMAI]]) {
+        const label = document.createElement("label"), select = document.createElement("select");
+        select.dataset.kunci = kunci;
+        select.append(...pilihan.map(([v, n]) => new Option(n, v)));
+        select.value = setel[kunci];
+        select.addEventListener("change", () => {
+          setel[kunci] = select.value;
+          document.querySelectorAll(`select[data-kunci="${kunci}"]`).forEach(s => s.value = select.value);
+          catat();
+          terapkan();
+        });
+        label.append(judul, select);
+        wadah.append(label);
+      }
+    }
+    $("warnaMotor").append(...WARNA.map(w => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "warna";
+      b.style.background = w;
+      b.setAttribute("aria-label", "Warna kendaraan " + w);
+      b.setAttribute("aria-pressed", w === setel.warna);
+      b.addEventListener("click", () => {
+        setel.warna = w;
+        [...$("warnaMotor").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+        catat();
+        terapkan();
+      });
+      return b;
+    }));
+    function layarAktif(nama) {
+      for (const id of ["awal", "hud", "biasa"]) $(id).hidden = id !== nama;
+      $("layar").hidden = nama === "biasa";
+      document.body.classList.toggle("bermain", nama !== "biasa");
+      scrollTo(0, 0);
+    }
+    document.querySelectorAll("[data-biasa]").forEach(b => b.addEventListener("click", () => layarAktif("biasa")));
+    $("keGame").addEventListener("click", () => layarAktif("awal"));
+    if (window.self !== window.top) $("balik").hidden = true;
+    document.addEventListener("click", e => {
+      const b = e.target.closest("[data-tanya]");
+      if (!b) return;
+      if (!PROFIL.whatsapp) { b.textContent = "Nomor WA belum diisi"; return; }
+      window.open("https://wa.me/" + PROFIL.whatsapp + "?text=" + encodeURIComponent("Halo Jaya Motor, saya mau tanya " + b.dataset.tanya + "."), "_blank", "noopener");
+    });
+
+    /* ===== KOTA 3D ===== */
+    async function mulaiGame() {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
+      const layar = $("layar");
+      const renderer = new THREE.WebGLRenderer({ canvas: layar, antialias: true, powerPreference: "high-performance" });
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color("#a9cbe8");
+      scene.fog = new THREE.Fog("#a9cbe8", 70, 210);
+      const kamera = new THREE.PerspectiveCamera(48, 1, .5, 500);
+      scene.add(new THREE.HemisphereLight("#eaf4ff", "#75685a", 1.7));
+      const matahari = new THREE.DirectionalLight("#fff0d8", 2.1);
+      Object.assign(matahari.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, far: 160 });
+      matahari.shadow.bias = -.0005;
+      matahari.shadow.normalBias = .04;
+      scene.add(matahari, matahari.target);
+
+      /* Ukuran kota: jalan setiap 44 satuan, lalu lintas jalan di lajur kiri seperti di Indonesia. */
+      const N = 6, S = 44, SETENGAH = N * S / 2, LEBAR = 7, LAJUR = 3.5, HENTI = 9, BATAS = SETENGAH + LEBAR;
+      const simpul = i => -SETENGAH + i * S;
+      let benih = 7;
+      const acak = () => (benih = (benih * 16807) % 2147483647) / 2147483647;
+      const pilih = a => a[Math.floor(acak() * a.length)];
+
+      /* ----- Penggabung bentuk: banyak benda jadi satu, supaya tetap lancar ----- */
+      const kotak = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const tabung = (r, h, seg = 12, ra = r) => new THREE.CylinderGeometry(ra, r, h, seg);
+      const bola = (r, ...a) => new THREE.SphereGeometry(r, 14, 10, ...a);
+      function gabung(bagian) {
+        const pos = [], nor = [], uv = [], col = [];
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+        for (const [geo, warna, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0] of bagian) {
+          const g = geo.index ? geo.toNonIndexed() : geo;
+          g.applyMatrix4(m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(1, 1, 1)));
+          c.set(warna);
+          for (let i = 0; i < g.attributes.position.count; i++) {
+            pos.push(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i));
+            nor.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i));
+            uv.push(g.attributes.uv.getX(i), g.attributes.uv.getY(i));
+            col.push(c.r, c.g, c.b);
+          }
+        }
+        const hasil = new THREE.BufferGeometry();
+        hasil.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        hasil.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+        hasil.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        hasil.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+        return hasil;
+      }
+      const matDasar = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .75 });
+      function pasang(geo, mat = matDasar, bayang = true) {
+        const m = new THREE.Mesh(geo, mat);
+        m.castShadow = bayang;
+        m.receiveShadow = true;
+        scene.add(m);
+        return m;
+      }
+      function kanvasTekstur(w, h, gambar) {
+        const k = document.createElement("canvas");
+        k.width = w;
+        k.height = h;
+        gambar(k.getContext("2d"));
+        const t = new THREE.CanvasTexture(k);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return t;
+      }
+
+      /* ----- Jalan, trotoar, marka ----- */
+      const tanah = [], marka = [], gedung = [], hiasan = [], dinding = [];
+      tanah.push([kotak(BATAS * 2 + 60, 1, BATAS * 2 + 60), "#5f8a52", 0, -.56, 0]);
+      tanah.push([kotak(BATAS * 2, .1, BATAS * 2), "#3a3d44", 0, -.05, 0]);
+      for (let i = 0; i <= N; i++) {
+        for (let j = 0; j < N; j++) {
+          const a = simpul(j) + HENTI + 2, b = simpul(j + 1) - HENTI - 2;
+          for (let p = a; p < b; p += 4) {
+            marka.push([kotak(.22, .02, 2), "#f2f2ea", simpul(i), .01, p + 1]);
+            marka.push([kotak(2, .02, .22), "#f2f2ea", p + 1, .01, simpul(i)]);
+          }
+          // Zebra cross dan garis henti di kedua ujung ruas.
+          for (const [ujung, arah] of [[simpul(j), 1], [simpul(j + 1), -1]]) {
+            for (let s = -5.6; s <= 5.7; s += 1.6) {
+              marka.push([kotak(.8, .02, 2), "#e8e8e0", simpul(i) + s, .012, ujung + arah * (LEBAR + 1.2)]);
+              marka.push([kotak(2, .02, .8), "#e8e8e0", ujung + arah * (LEBAR + 1.2), .012, simpul(i) + s]);
+            }
+          }
+        }
+      }
+
+      /* ----- Blok: gedung, taman, dan tempat layanan ----- */
+      const penghalang = []; // [minX, maxX, minZ, maxZ]
+      const halang = (x, z, w, d) => penghalang.push([x - w / 2, x + w / 2, z - d / 2, z + d / 2]);
+      const WARNA_GEDUNG = ["#e7d7c1", "#c9d6df", "#d98c6a", "#9fb7a8", "#e9e4da", "#8f9bb3", "#d9b45b", "#b9786f"];
+      function pohon(x, z, s = 1) {
+        hiasan.push([tabung(.22 * s, 1.6 * s, 7), "#6b4a2f", x, .8 * s, z]);
+        hiasan.push([new THREE.IcosahedronGeometry(1.25 * s, 0), pilih(["#3f8f4f", "#4ea35c", "#357a45"]), x, 2.3 * s, z]);
+      }
+      function lampu(x, z) {
+        hiasan.push([tabung(.11, 4.6, 6), "#2b2e35", x, 2.3, z]);
+        hiasan.push([kotak(.7, .22, .35), "#ffe9a0", x, 4.65, z]);
+      }
+      function tambahGedung(x, z, w, d, h, warna) {
+        const geo = kotak(w, h, d), uv = geo.attributes.uv;
+        // Jendela diulang sesuai ukuran dinding; atap dibuat polos.
+        const ukuran = [[d, h], [d, h], null, null, [w, h], [w, h]];
+        for (let sisi = 0; sisi < 6; sisi++) for (let v = sisi * 4; v < sisi * 4 + 4; v++) {
+          if (!ukuran[sisi]) uv.setXY(v, .02, .02);
+          else uv.setXY(v, uv.getX(v) * Math.round(ukuran[sisi][0] / 3), uv.getY(v) * Math.round(ukuran[sisi][1] / 3));
+        }
+        gedung.push([geo, warna, x, h / 2, z]);
+        hiasan.push([kotak(w * .45, .9, d * .4), "#7d818b", x, h + .45, z]);
+        halang(x, z, w, d);
+      }
+      const posisi = ([i, j]) => [simpul(i) + S / 2, simpul(j) + S / 2];
+
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+        const [cx, cz] = posisi([i, j]), isi = S - LEBAR * 2;
+        tanah.push([kotak(isi, .14, isi), "#b9b6ad", cx, .02, cz]);
+        for (const k of [-10, 0, 10]) {
+          lampu(cx + k, cz - isi / 2 + .5);
+          lampu(cx + k, cz + isi / 2 - .5);
+        }
+        const tempat = TEMPAT.find(t => t.blok[0] === i && t.blok[1] === j);
+        if (tempat) {
+          tanah.push([kotak(isi - 5, .16, isi - 5), "#8b8d93", cx, .03, cz]);
+          hiasan.push([kotak(18, 6, 8), "#eceae4", cx, 3, cz - 7.5]);
+          hiasan.push([kotak(19, .7, 9), tempat.warna, cx, 6.3, cz - 7.5]);
+          for (const k of [-5.6, 0, 5.6]) hiasan.push([kotak(4.4, 3.8, .2), "#23262d", cx + k, 1.95, cz - 3.45]);
+          halang(cx, cz - 7.5, 18, 8);
+          pohon(cx - 11.5, cz - 8);
+          pohon(cx + 11.5, cz - 8);
+          const papan = new THREE.Mesh(new THREE.PlaneGeometry(14, 3.5), new THREE.MeshBasicMaterial({
+            map: kanvasTekstur(1024, 256, g => {
+              g.fillStyle = "#15171c";
+              g.fillRect(0, 0, 1024, 256);
+              g.strokeStyle = tempat.warna;
+              g.lineWidth = 18;
+              g.strokeRect(9, 9, 1006, 238);
+              g.fillStyle = "#fff";
+              g.textAlign = "center";
+              g.textBaseline = "middle";
+              g.font = "bold 100px Verdana";
+              g.fillText(tempat.ikon + " " + tempat.nama, 512, 134, 960);
+            })
+          }));
+          papan.position.set(cx, 8.6, cz - 4);
+          papan.rotation.x = -.35;
+          scene.add(papan);
+        } else if (acak() < .16) {
+          tanah.push([kotak(isi - 5, .18, isi - 5), "#69a35a", cx, .04, cz]);
+          for (let k = 0; k < 11; k++) pohon(cx + (acak() - .5) * 21, cz + (acak() - .5) * 21, .8 + acak() * .7);
+          halang(cx, cz, isi - 5, isi - 5);
+        } else {
+          for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+            tambahGedung(cx + dx * 6.4, cz + dz * 6.4, 9 + acak() * 2.6, 9 + acak() * 2.6, 4 + Math.round(acak() * 4) * 2.5, pilih(WARNA_GEDUNG));
+          }
+          pohon(cx, cz - 13.3, .8);
+          pohon(cx, cz + 13.3, .8);
+        }
+      }
+      // Pagar pembatas kota.
+      for (const s of [-1, 1]) {
+        hiasan.push([kotak(BATAS * 2 + 2, 1.4, 1), "#d9d4c4", 0, .7, s * (BATAS + .5)]);
+        hiasan.push([kotak(1, 1.4, BATAS * 2), "#d9d4c4", s * (BATAS + .5), .7, 0]);
+      }
+      for (let k = -BATAS; k <= BATAS; k += 9) for (const s of [-1, 1]) {
+        pohon(k, s * (BATAS + 4), 1.3);
+        pohon(s * (BATAS + 4), k, 1.3);
+      }
+
+      /* ----- Lampu merah ----- */
+      const kepalaUS = [], kepalaTB = [];
+      for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+        for (const [sx, sz] of [[1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+          const x = simpul(i) + sx * (LEBAR + .6), z = simpul(j) + sz * (LEBAR + .6);
+          if (Math.abs(x) > BATAS || Math.abs(z) > BATAS) continue;
+          hiasan.push([tabung(.12, 3.6, 6), "#20232a", x, 1.8, z]);
+          (sx === sz ? kepalaUS : kepalaTB).push([kotak(.55, .9, .55), "#ffffff", x, 4, z]);
+        }
+      }
+      const matUS = new THREE.MeshBasicMaterial(), matTB = new THREE.MeshBasicMaterial();
+
+      pasang(gabung(tanah), matDasar, false);
+      pasang(gabung(marka), matDasar, false);
+      pasang(gabung(hiasan));
+      pasang(gabung(kepalaUS), matUS, false);
+      pasang(gabung(kepalaTB), matTB, false);
+      const jendela = kanvasTekstur(128, 128, g => {
+        g.fillStyle = "#ffffff";
+        g.fillRect(0, 0, 128, 128);
+        const kaca = g.createLinearGradient(0, 24, 0, 104);
+        kaca.addColorStop(0, "#39506e");
+        kaca.addColorStop(1, "#88a9c9");
+        g.fillStyle = kaca;
+        g.fillRect(24, 24, 80, 80);
+        g.fillStyle = "#e8e8e8";
+        g.fillRect(61, 24, 6, 80);
+      });
+      jendela.wrapS = jendela.wrapT = THREE.RepeatWrapping;
+      pasang(gabung(gedung), new THREE.MeshStandardMaterial({ vertexColors: true, map: jendela, roughness: .7 }));
+
+      /* ----- Kendaraan ----- */
+      function motor(badan, jaket, helm) {
+        const hitam = "#17181c", perak = "#aab0ba", kulit = "#d9a27b", b = [];
+        for (const z of [-.85, .85]) {
+          b.push([tabung(.42, .2, 16), hitam, 0, .42, z, 0, 0, Math.PI / 2]);
+          b.push([tabung(.2, .23, 10), perak, 0, .42, z, 0, 0, Math.PI / 2]);
+        }
+        b.push([kotak(.34, .3, 1.15), badan, 0, .72, -.05], [kotak(.46, .28, .55), badan, 0, .97, .22],
+          [kotak(.38, .14, .72), hitam, 0, .96, -.42], [kotak(.46, .55, .22), badan, 0, .95, .74, -.3],
+          [kotak(.22, .14, .08), "#fff3b0", 0, 1.1, .9], [kotak(.2, .1, .08), "#ff3b30", 0, .9, -.82],
+          [kotak(.36, .08, .6), badan, 0, .9, -.72], [kotak(.9, .07, .07), hitam, 0, 1.3, .6],
+          [tabung(.05, .9, 6), perak, 0, .83, .74, -.25], [tabung(.09, .9, 8), perak, .27, .45, -.6, Math.PI / 2],
+          [kotak(.4, .24, .36), "#2b3040", 0, 1.13, -.34], [kotak(.54, .68, .34), jaket, 0, 1.53, -.17, .32],
+          [bola(.19), kulit, 0, 2.02, .03], [bola(.26, 0, Math.PI * 2, 0, Math.PI * .62), helm, 0, 2.06, .01, -.25],
+          [kotak(.34, .09, .06), hitam, 0, 2.05, .25]);
+        for (const x of [-1, 1]) b.push([kotak(.13, .13, .68), jaket, x * .33, 1.53, .24, .48], [kotak(.11, .11, .14), kulit, x * .34, 1.33, .58],
+          [kotak(.17, .18, .56), "#2b3040", x * .19, 1.08, -.06, .12], [kotak(.15, .6, .15), "#2b3040", x * .24, .78, .25, -.25],
+          [kotak(.18, .12, .3), hitam, x * .25, .46, .36]);
+        return gabung(b);
+      }
+      function mobil(warna, angkot) {
+        const b = [], tinggi = angkot ? 1.05 : .7;
+        b.push([kotak(1.9, .75, 3.9), warna, 0, .85, 0], [kotak(1.78, tinggi, angkot ? 3 : 2.1), "#2c3a4c", 0, 1.22 + tinggi / 2, angkot ? -.35 : -.25],
+          [kotak(1.82, .14, angkot ? 3.05 : 1.95), warna, 0, 1.28 + tinggi, angkot ? -.35 : -.3]);
+        for (const x of [-1, 1]) {
+          for (const z of [-1.25, 1.25]) b.push([tabung(.42, .3, 14), "#17181c", x * .93, .42, z, 0, 0, Math.PI / 2]);
+          b.push([kotak(.38, .18, .08), "#fff3b0", x * .6, .95, 1.96], [kotak(.38, .18, .08), "#ff3b30", x * .6, .95, -1.96]);
+        }
+        return gabung(b);
+      }
+      const geoMotor = Array.from({ length: 10 }, () => motor(pilih(["#d63a2f", "#2f6fd6", "#20242c", "#e8e8e8", "#2fa36b", "#e8791e"]),
+        pilih(["#35507d", "#7a2f3a", "#2f5f48", "#5a5f6b", "#111318", "#2f9e57"]), pilih(["#f1f1ee", "#20242c", "#d63a2f", "#2fa36b", "#2f6fd6"])));
+      const geoMobil = ["#c8ccd3", "#c0392b", "#2c5aa0", "#22252b", "#f2f2f2"].map(w => mobil(w));
+      const geoAngkot = ["#2e9e5b", "#e0a81c"].map(w => mobil(w, true));
+      const matKendaraan = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .45, metalness: .15 });
+
+      /* ----- Lalu lintas ----- */
+      const ARAH = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // timur, selatan, barat, utara
+      const kiri = ([x, z]) => [z, -x];
+      const ada = (i, j) => i >= 0 && i <= N && j >= 0 && j <= N;
+      const titikLajur = (i, j, d, maju) => {
+        const k = kiri(ARAH[d]);
+        return [simpul(i) + ARAH[d][0] * maju + k[0] * LAJUR, simpul(j) + ARAH[d][1] * maju + k[1] * LAJUR];
+      };
+      // Setiap kendaraan antre di satu lajur (simpul asal + arah). "p" = posisinya di lajur itu;
+      // selama masih berbelok masuk ke lajur, p bernilai negatif.
+      const kunci = (i, j, d) => i + "," + j + "," + d;
+      const posisiLajur = k => k.belok ? k.s - k.pj : k.s;
+      function kurva(i, j, d, e) { // belokan di simpul (i, j), datang ke arah d, keluar ke arah e
+        const a = titikLajur(i, j, d, -HENTI), c = titikLajur(i, j, e, HENTI), l1 = kiri(ARAH[d]), l2 = kiri(ARAH[e]);
+        const b = e === d ? [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2] : [simpul(i) + (l1[0] + l2[0]) * LAJUR, simpul(j) + (l1[1] + l2[1]) * LAJUR];
+        const pj = (Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1]) + Math.hypot(c[0] - a[0], c[1] - a[1])) / 2;
+        return { a, b, c, pj };
+      }
+      function lurus(k, i, j, d) {
+        const [dx, dz] = ARAH[d], ti = i + dx, tj = j + dz;
+        const e = pilih([0, 1, 2, 3].filter(e => e !== (d + 2) % 4 && ada(ti + ARAH[e][0], tj + ARAH[e][1])));
+        Object.assign(k, { d, e, ke: [ti, tj], belok: false, s: 0, jalur: kunci(i, j, d), nanti: kurva(ti, tj, d, e),
+          a: titikLajur(i, j, d, HENTI), c: titikLajur(ti, tj, d, -HENTI), pj: S - HENTI * 2 });
+      }
+      function belok(k) {
+        Object.assign(k, k.nanti, { belok: true, s: 0, jalur: kunci(...k.ke, k.e) });
+      }
+      function tempatkan(k) {
+        const t = k.s / k.pj, u = 1 - t;
+        let dx, dz;
+        if (k.belok) {
+          k.x = u * u * k.a[0] + 2 * u * t * k.b[0] + t * t * k.c[0];
+          k.z = u * u * k.a[1] + 2 * u * t * k.b[1] + t * t * k.c[1];
+          dx = u * (k.b[0] - k.a[0]) + t * (k.c[0] - k.b[0]);
+          dz = u * (k.b[1] - k.a[1]) + t * (k.c[1] - k.b[1]);
+        } else {
+          k.x = k.a[0] + (k.c[0] - k.a[0]) * t;
+          k.z = k.a[1] + (k.c[1] - k.a[1]) * t;
+          [dx, dz] = ARAH[k.d];
+        }
+        const n = Math.hypot(dx, dz) || 1;
+        k.fx = dx / n;
+        k.fz = dz / n;
+        k.mesh.position.set(k.x, 0, k.z);
+        k.mesh.rotation.y = Math.atan2(k.fx, k.fz);
+      }
+      const pemain = { x: -30, z: simpul(4) - LAJUR, a: Math.PI / 2, v: 0, r: 1 };
+      const lalin = [];
+      while (lalin.length < 220) {
+        const n = lalin.length, jenis = n % 9 === 4 ? geoAngkot : n % 4 === 2 ? geoMobil : geoMotor;
+        const mesh = new THREE.Mesh(pilih(jenis), matKendaraan);
+        mesh.castShadow = true;
+        scene.add(mesh);
+        const k = { mesh, r: jenis === geoMotor ? 1.15 : 2.05, v: 0, diam: 0, maks: 7 + acak() * 7 };
+        for (let coba = 0; coba < 60; coba++) {
+          let i, j, d;
+          do { i = Math.floor(acak() * (N + 1)); j = Math.floor(acak() * (N + 1)); d = Math.floor(acak() * 4); } while (!ada(i + ARAH[d][0], j + ARAH[d][1]));
+          lurus(k, i, j, d);
+          k.s = acak() * k.pj;
+          tempatkan(k);
+          if (Math.hypot(k.x - pemain.x, k.z - pemain.z) > 18 && lalin.every(o => Math.hypot(k.x - o.x, k.z - o.z) > 5)) break;
+        }
+        lalin.push(k);
+      }
+
+      let jam = 0;
+      const lampuArah = sumbu => { // sumbu 0 = timur-barat, 1 = utara-selatan
+        const t = (jam + (sumbu ? 0 : 8)) % 16;
+        return t < 6.5 ? "hijau" : t < 8 ? "kuning" : "merah";
+      };
+      function pindahkan(k, antre) {
+        for (let coba = 0; coba < 20; coba++) {
+          const i = Math.floor(acak() * (N + 1)), j = Math.floor(acak() * (N + 1)), d = Math.floor(acak() * 4);
+          if (!ada(i + ARAH[d][0], j + ARAH[d][1]) || antre.get(kunci(i, j, d))?.length) continue;
+          const [x, z] = titikLajur(i, j, d, S / 2);
+          if (Math.hypot(x - pemain.x, z - pemain.z) < 55) continue;
+          lurus(k, i, j, d);
+          k.s = k.pj / 2;
+          k.diam = 0;
+          antre.set(k.jalur, [k]);
+          return;
+        }
+      }
+      const jumlahJalan = () => +setel.ramai;
+      function gerakLalin(dt) {
+        const n = jumlahJalan(), antre = new Map();
+        for (let q = 0; q < n; q++) {
+          const k = lalin[q];
+          if (!antre.has(k.jalur)) antre.set(k.jalur, []);
+          antre.get(k.jalur).push(k);
+        }
+        for (const a of antre.values()) a.sort((x, y) => posisiLajur(x) - posisiLajur(y));
+        for (let q = 0; q < n; q++) {
+          const k = lalin[q];
+          let tuju = k.maks;
+          if (!k.belok) {
+            const sisa = k.pj - k.s, warna = lampuArah(k.d % 2);
+            if (warna === "merah" || (warna === "kuning" && sisa > 4)) tuju = Math.min(tuju, Math.max(0, sisa - .6) * 1.6);
+          }
+          // Jaga jarak dengan kendaraan di depan, termasuk yang sudah masuk lajur tujuan.
+          const a = antre.get(k.jalur), depanku = a[a.indexOf(k) + 1];
+          let jarak = Infinity, lain = depanku;
+          if (depanku) jarak = posisiLajur(depanku) - posisiLajur(k);
+          else if (!k.belok) {
+            lain = antre.get(kunci(...k.ke, k.e))?.[0];
+            if (lain) jarak = k.pj - k.s + k.nanti.pj + posisiLajur(lain);
+          }
+          if (lain) tuju = Math.min(tuju, Math.max(0, (jarak - k.r - lain.r - .7) * 2));
+          // Berhenti kalau kendaraan pemain ada di depan.
+          const dx = pemain.x - k.x, dz = pemain.z - k.z, maju = dx * k.fx + dz * k.fz, mobilan = setel.kendaraan === "mobil";
+          if (maju > 0 && maju < 12 && Math.abs(dx * k.fz - dz * k.fx) < (mobilan ? 2.1 : 1.5)) {
+            tuju = Math.min(tuju, Math.max(0, (maju - k.r - (mobilan ? 2.4 : 1.5)) * 2));
+          }
+          k.v = tuju > k.v ? Math.min(tuju, k.v + 6 * dt) : Math.max(tuju, k.v - 22 * dt);
+          // Terlalu lama diam: coba arah lain; kalau masih terkunci, pindahkan ke jalan kosong yang jauh dari pemain.
+          k.diam = k.v < .3 ? k.diam + dt : 0;
+          if (k.diam > 11 && !k.belok && k.diam % 4 < dt) {
+            const [ti, tj] = k.ke;
+            k.e = pilih([0, 1, 2, 3].filter(e => e !== (k.d + 2) % 4 && ada(ti + ARAH[e][0], tj + ARAH[e][1])));
+            k.nanti = kurva(ti, tj, k.d, k.e);
+          }
+          if (k.diam > 18 && Math.hypot(k.x - pemain.x, k.z - pemain.z) > 55) pindahkan(k, antre);
+          k.s += k.v * dt;
+          while (k.s >= k.pj) {
+            const lebih = k.s - k.pj;
+            if (k.belok) lurus(k, ...k.ke, k.e); else belok(k);
+            k.s = lebih;
+          }
+          tempatkan(k);
+        }
+      }
+      /* ----- Kendaraan pemain ----- */
+      function mobilSport(warna) {
+        const hitam = "#17181c", kaca = "#22344a", b = [];
+        b.push([kotak(1.86, .46, 3.9), warna, 0, .72, 0], [kotak(1.72, .2, 1.15), warna, 0, 1.03, 1.25, .08],
+          [kotak(1.66, .58, 1.75), kaca, 0, 1.22, -.35], [kotak(1.5, .52, .1), kaca, 0, 1.2, .62, -.6],
+          [kotak(1.7, .12, 1.45), warna, 0, 1.56, -.45], [kotak(.34, .02, 3.92), "#f4f4f4", 0, .96, 0],
+          [kotak(.34, .02, 1.47), "#f4f4f4", 0, 1.63, -.45], [kotak(1.8, .1, .36), warna, 0, 1.22, -1.82],
+          [kotak(1.92, .22, .22), hitam, 0, .55, 1.96], [kotak(1.92, .22, .22), hitam, 0, .55, -1.96],
+          [kotak(.7, .18, .06), hitam, 0, .78, 1.96], [kotak(.6, .16, .05), "#f4f4f4", 0, .76, -1.97]);
+        for (const x of [-1, 1]) {
+          b.push([kotak(.42, .17, .08), "#fff3b0", x * .62, .84, 1.96], [kotak(.42, .15, .08), "#ff3b30", x * .62, .86, -1.96],
+            [kotak(.1, .34, .08), hitam, x * .74, 1.05, -1.82], [kotak(.2, .14, .26), warna, x * 1.02, 1.12, .55]);
+          for (const z of [-1.25, 1.25]) b.push([tabung(.45, .34, 18), hitam, x * .9, .45, z, 0, 0, Math.PI / 2],
+            [tabung(.24, .36, 8), "#c3c9d2", x * .9, .45, z, 0, 0, Math.PI / 2]);
+        }
+        return gabung(b);
+      }
+      // Titik tabrak: [geser maju/mundur, jari-jari]. Mobil lebih panjang, jadi pakai dua lingkaran.
+      const JENIS_PEMAIN = {
+        motor: { titik: [[0, .9]], sela: .6, puncak: 22, ngebut: 34, gas: 15, putar: 2.3, miring: -.42, ambil: 1.8, benda: 1.3, suara: 48, jarak: 9 },
+        mobil: { titik: [[1.1, 1.05], [-1.1, 1.05]], sela: .4, puncak: 24, ngebut: 36, gas: 13, putar: 1.85, miring: .06, ambil: 2.4, benda: 1.5, suara: 34, jarak: 11 }
+      };
+      const bentukPemain = () => setel.kendaraan === "mobil" ? mobilSport(setel.warna) : motor(setel.warna, "#f5b700", "#f4f4f4");
+      const milikku = () => JENIS_PEMAIN[setel.kendaraan] || JENIS_PEMAIN.motor;
+      const motorku = new THREE.Mesh(bentukPemain(), matKendaraan);
+      motorku.castShadow = true;
+      motorku.rotation.order = "YXZ";
+      scene.add(motorku);
+      const panah = new THREE.Mesh(new THREE.ConeGeometry(.35, .7, 4), new THREE.MeshBasicMaterial({ color: "#f5b700" }));
+      panah.rotation.x = Math.PI;
+      scene.add(panah);
+
+      /* ----- Benda yang bisa ditabrak sampai terpental ----- */
+      const benda = [];
+      const geoKerucut = gabung([[kotak(.75, .1, .75), "#22252b", 0, -.45, 0], [tabung(.3, .9, 10, .05), "#ff6a1a"], [tabung(.2, .18, 10, .15), "#ffffff", 0, .02, 0]]);
+      const geoDrum = gabung([[tabung(.45, 1.1, 14), "#2f6fd6"], [tabung(.47, .09, 14), "#dfe6ee", 0, .27, 0], [tabung(.47, .09, 14), "#dfe6ee", 0, -.27, 0]]);
+      const geoBan = gabung([[new THREE.TorusGeometry(.42, .19, 8, 16), "#1b1c20", 0, 0, 0, Math.PI / 2]]);
+      function tambahBenda(geo, x, z, y) {
+        const mesh = pasang(geo, matDasar);
+        mesh.position.set(x, y, z);
+        benda.push({ mesh, rumah: [x, y, z], v: new THREE.Vector3(), putar: new THREE.Vector3(), dasar: y });
+      }
+      for (const t of TEMPAT) {
+        const [x, z] = posisi(t.blok);
+        for (let k = 0; k < 4; k++) tambahBenda(geoKerucut, x - 9 + k * 1.2, z + 9, .6);
+        for (let k = 0; k < 3; k++) tambahBenda(geoDrum, x + 8 + k * 1.2, z + 7, .66);
+        for (let k = 0; k < 4; k++) tambahBenda(geoBan, x - 10, z + 1, .3 + k * .38);
+      }
+      for (let k = 0; k < 9; k++) tambahBenda(geoKerucut, -14 + k * 1.6, simpul(4), .5);
+
+      /* ----- Baut emas yang bisa dikumpulkan ----- */
+      const geoBaut = new THREE.TorusGeometry(.6, .22, 6, 6), matBaut = new THREE.MeshStandardMaterial({ color: "#ffc61a", metalness: .5, roughness: .3, emissive: "#6b4a00" });
+      const baut = Array.from({ length: 30 }, (_, n) => {
+        const jalan = simpul(Math.floor(acak() * (N + 1))) + (acak() < .5 ? -LAJUR : LAJUR), letak = (acak() - .5) * N * S;
+        const m = new THREE.Mesh(geoBaut, matBaut);
+        m.position.set(n % 2 ? jalan : letak, 1.1, n % 2 ? letak : jalan);
+        scene.add(m);
+        return m;
+      });
+
+      /* ----- Lingkaran tempat layanan ----- */
+      const lingkar = TEMPAT.map(t => {
+        const [x, z] = posisi(t.blok);
+        const cincin = new THREE.Mesh(new THREE.TorusGeometry(3, .18, 8, 48), new THREE.MeshBasicMaterial({ color: t.warna }));
+        cincin.rotation.x = Math.PI / 2;
+        cincin.position.set(x, .2, z + 4);
+        const cahaya = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 3, 40, 1, true),
+          new THREE.MeshBasicMaterial({ color: t.warna, transparent: true, opacity: .18, side: THREE.DoubleSide, depthWrite: false }));
+        cahaya.position.set(x, 1.6, z + 4);
+        scene.add(cincin, cahaya);
+        return { ...t, x, z: z + 4, cahaya, diDalam: false };
+      });
+
+      /* ----- Suara (dibuat langsung, tanpa file) ----- */
+      let audio, mesin, volMesin, hidup = true;
+      function siapkanSuara() {
+        if (audio) { audio.resume(); return; }
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        mesin = audio.createOscillator();
+        const saring = audio.createBiquadFilter();
+        volMesin = audio.createGain();
+        mesin.type = "sawtooth";
+        saring.type = "lowpass";
+        saring.frequency.value = 420;
+        volMesin.gain.value = 0;
+        mesin.connect(saring).connect(volMesin).connect(audio.destination);
+        mesin.start();
+      }
+      function bunyi(nada, jenis = "triangle", lama = .12) {
+        if (!hidup || !audio) return;
+        nada.forEach((f, i) => {
+          const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime + i * .07;
+          o.type = jenis;
+          o.frequency.value = f;
+          v.gain.setValueAtTime(.07, t);
+          v.gain.exponentialRampToValueAtTime(.001, t + lama);
+          o.connect(v).connect(audio.destination);
+          o.start(t);
+          o.stop(t + lama + .02);
+        });
+      }
+      const klakson = () => bunyi([440], "square", .3);
+
+      /* ----- Pengaturan tampilan ----- */
+      let ukuranRender = "";
+      function aturUkuran() {
+        const pilihan = RESOLUSI.find(r => r[0] === setel.res)?.[2];
+        let t = pilihan || Math.round(innerHeight * Math.min(devicePixelRatio, 2)), l = Math.round(t * innerWidth / innerHeight);
+        const batasGpu = Math.min(renderer.capabilities.maxTextureSize, 7680), skala = Math.min(1, batasGpu / Math.max(l, t));
+        l = Math.round(l * skala);
+        t = Math.round(t * skala);
+        renderer.setPixelRatio(1);
+        renderer.setSize(l, t, false);
+        kamera.aspect = innerWidth / innerHeight;
+        kamera.updateProjectionMatrix();
+        ukuranRender = l + "×" + t;
+      }
+      let grafikAktif = "", rupaAktif = setel.kendaraan + setel.warna;
+      terapkan = () => {
+        aturUkuran();
+        if (grafikAktif !== setel.grafik) {
+          grafikAktif = setel.grafik;
+          matahari.castShadow = setel.grafik !== "rendah";
+          matahari.shadow.mapSize.setScalar(setel.grafik === "tinggi" ? 4096 : 1536);
+          matahari.shadow.map?.dispose();
+          matahari.shadow.map = null;
+          scene.fog.far = { rendah: 130, sedang: 210, tinggi: 320 }[setel.grafik];
+        }
+        lalin.forEach((k, i) => k.mesh.visible = i < jumlahJalan());
+        if (rupaAktif !== setel.kendaraan + setel.warna) {
+          rupaAktif = setel.kendaraan + setel.warna;
+          motorku.geometry.dispose();
+          motorku.geometry = bentukPemain();
+        }
+      };
+      addEventListener("resize", aturUkuran);
+      terapkan();
+
+      /* ----- Kendali ----- */
+      const tekan = {};
+      const TOMBOL = { KeyW: "maju", ArrowUp: "maju", KeyS: "mundur", ArrowDown: "mundur", KeyA: "kiri", ArrowLeft: "kiri", KeyD: "kanan", ArrowRight: "kanan", ShiftLeft: "ngebut", ShiftRight: "ngebut", Space: "rem" };
+      const sedangMain = () => !$("hud").hidden && !document.querySelector("dialog[open]");
+      const lepas = () => Object.keys(tekan).forEach(k => tekan[k] = false);
+      function keJalan(x = pemain.x, z = pemain.z) {
+        const jalan = simpul(Math.max(0, Math.min(N, Math.round((z + SETENGAH) / S))));
+        Object.assign(pemain, { x: Math.max(-SETENGAH, Math.min(SETENGAH, x)), z: jalan - LAJUR, a: Math.PI / 2, v: 0 });
+      }
+      addEventListener("keydown", e => {
+        if (!sedangMain() || e.ctrlKey || e.metaKey) return;
+        if (e.code === "KeyH" && !e.repeat) klakson();
+        if (e.code === "KeyR") keJalan();
+        if (e.code === "KeyC" && !e.repeat) $("kamera").click();
+        if (!TOMBOL[e.code]) return;
+        e.preventDefault();
+        tekan[TOMBOL[e.code]] = true;
+      });
+      addEventListener("keyup", e => { if (TOMBOL[e.code]) tekan[TOMBOL[e.code]] = false; });
+      addEventListener("blur", lepas);
+      document.querySelectorAll("[data-tahan]").forEach(b => {
+        b.addEventListener("pointerdown", e => { e.preventDefault(); tekan[b.dataset.tahan] = true; });
+        for (const j of ["pointerup", "pointerleave", "pointercancel"]) b.addEventListener(j, () => tekan[b.dataset.tahan] = false);
+      });
+
+      let modeKamera = 0;
+      $("kamera").onclick = () => { modeKamera = (modeKamera + 1) % 3; $("kamera").blur(); };
+      $("klakson").onclick = () => { siapkanSuara(); klakson(); $("klakson").blur(); };
+      $("suara").onclick = () => { hidup = !hidup; $("suara").textContent = hidup ? "🔊" : "🔇"; $("suara").blur(); };
+      $("bukaSetelan").onclick = () => { lepas(); $("setelan").showModal(); };
+      for (const d of [$("panel"), $("setelan")]) d.addEventListener("close", () => { document.activeElement?.blur(); layar.focus(); });
+      $("mulai").onclick = () => { layarAktif("hud"); siapkanSuara(); bunyi([392, 523, 659]); $("mulai").blur(); layar.focus(); };
+      $("mulai").disabled = false;
+      $("mulai").textContent = "Mulai Berkendara ▶";
+
+      const dikunjungi = new Set();
+      function buka(t) {
+        lepas();
+        pemain.v = 0;
+        dikunjungi.add(t.id);
+        $("tujuan").querySelector(`[data-id="${t.id}"]`).classList.add("sudah");
+        $("isiPanel").innerHTML = `<h2>${t.ikon} ${t.nama}</h2><p>${t.isi}</p><p class="harga">${t.harga}</p>
+          <button type="button" class="utama" data-tanya="${t.nama}">Tanya via WhatsApp</button>`;
+        if (!$("panel").open) $("panel").showModal();
+        bunyi([523, 659, 784]);
+      }
+      $("tujuan").append(...lingkar.map(t => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.id = t.id;
+        b.textContent = t.ikon + " " + t.nama;
+        b.onclick = () => {
+          b.blur();
+          Object.assign(pemain, { x: t.x, z: t.z, a: Math.PI, v: 0 });
+          t.diDalam = true;
+          buka(t);
+        };
+        return b;
+      }));
+
+      /* ----- Fisika kendaraan ----- */
+      let belokHalus = 0, skor = 0;
+      function gerakPemain(dt) {
+        const jenis = milikku();
+        const maju = tekan.maju ? 1 : 0, mundur = tekan.mundur ? 1 : 0, puncak = tekan.ngebut ? jenis.ngebut : jenis.puncak;
+        if (maju) pemain.v += (pemain.v < 0 ? 30 : pemain.v < puncak ? jenis.gas : 0) * dt;
+        if (mundur) pemain.v -= (pemain.v > 0 ? 32 : 8) * dt;
+        if (!maju && !mundur) pemain.v *= Math.exp(-.7 * dt);
+        if (tekan.rem) pemain.v *= Math.exp(-4 * dt);
+        if (pemain.v > puncak) pemain.v -= 14 * dt;
+        pemain.v = Math.max(-7, pemain.v);
+        belokHalus += ((tekan.kiri ? 1 : 0) - (tekan.kanan ? 1 : 0) - belokHalus) * Math.min(1, dt * 9);
+        pemain.a += belokHalus * jenis.putar *Math.max(-1, Math.min(1, pemain.v / 7)) * dt;
+        pemain.fx = Math.sin(pemain.a);
+        pemain.fz = Math.cos(pemain.a);
+
+        // Gerak dipecah kecil supaya tidak menembus tembok saat ngebut.
+        const langkah = Math.ceil(Math.abs(pemain.v) * dt / .4) || 1;
+        let keras = 0;
+        for (let l = 0; l < langkah; l++) {
+          pemain.x += pemain.fx * pemain.v * dt / langkah;
+          pemain.z += pemain.fz * pemain.v * dt / langkah;
+          for (const [geser, r] of jenis.titik) {
+            for (const [x0, x1, z0, z1] of penghalang) {
+              const x = pemain.x + pemain.fx * geser, z = pemain.z + pemain.fz * geser;
+              const dx = x - Math.max(x0, Math.min(x1, x)), dz = z - Math.max(z0, Math.min(z1, z)), j = Math.hypot(dx, dz);
+              if (j >= r || j === 0) continue;
+              pemain.x += dx / j * (r - j);
+              pemain.z += dz / j * (r - j);
+              keras = Math.max(keras, Math.abs(pemain.v));
+            }
+          }
+        }
+        const tepi = BATAS - (setel.kendaraan === "mobil" ? 2 : 1);
+        pemain.x = Math.max(-tepi, Math.min(tepi, pemain.x));
+        pemain.z = Math.max(-tepi, Math.min(tepi, pemain.z));
+        for (let i = 0; i < jumlahJalan(); i++) {
+          const k = lalin[i];
+          for (const [geser, r] of jenis.titik) {
+            const dx = pemain.x + pemain.fx * geser - k.x, dz = pemain.z + pemain.fz * geser - k.z, j = Math.hypot(dx, dz);
+            const min = k.r + jenis.sela;
+            if (j >= min || j === 0) continue;
+            pemain.x += dx / j * (min - j);
+            pemain.z += dz / j * (min - j);
+            keras = Math.max(keras, Math.abs(pemain.v));
+            k.v = 0;
+          }
+        }
+        if (keras > 5) bunyi([110, 80], "sawtooth");
+        if (keras) pemain.v *= Math.max(0, 1 - 5 * dt);
+
+        for (const b of benda) {
+          const p = b.mesh.position;
+          const kena = jenis.titik.some(([geser]) => Math.hypot(p.x - pemain.x - pemain.fx * geser, p.z - pemain.z - pemain.fz * geser) < jenis.benda);
+          if (kena && p.y < 2.2 && Math.abs(pemain.v) > 1) {
+            b.v.set(pemain.fx * pemain.v * 1.15 + (Math.random() - .5) * 5, 3 + Math.abs(pemain.v) * .3, pemain.fz * pemain.v * 1.15 + (Math.random() - .5) * 5);
+            b.putar.set(Math.random() * 9 - 4.5, Math.random() * 9 - 4.5, Math.random() * 9 - 4.5);
+            bunyi([190], "square", .08);
+          }
+        }
+        for (const m of baut) {
+          if (m.visible && Math.hypot(m.position.x - pemain.x, m.position.z - pemain.z) < jenis.ambil) {
+            m.visible = false;
+            skor++;
+            bunyi([880, 1175]);
+          }
+        }
+        for (const t of lingkar) {
+          const j = Math.hypot(t.x - pemain.x, t.z - pemain.z);
+          if (j < 2.8 && !t.diDalam) { t.diDalam = true; buka(t); }
+          else if (j > 4.2) t.diDalam = false;
+        }
+      }
+      function gerakBenda(dt) {
+        for (const b of benda) {
+          if (b.v.lengthSq() < .01) continue;
+          const m = b.mesh;
+          b.v.y -= 22 * dt;
+          m.position.addScaledVector(b.v, dt);
+          m.rotation.x += b.putar.x * dt;
+          m.rotation.y += b.putar.y * dt;
+          m.rotation.z += b.putar.z * dt;
+          if (m.position.y < .35) {
+            m.position.y = .35;
+            b.v.y = Math.abs(b.v.y) > 2 ? -b.v.y * .4 : 0;
+            b.v.x *= Math.exp(-4 * dt);
+            b.v.z *= Math.exp(-4 * dt);
+            b.putar.multiplyScalar(Math.exp(-4 * dt));
+          }
+        }
+      }
+
+      /* ----- Peta kecil ----- */
+      const peta = $("peta").getContext("2d");
+      function gambarPeta() {
+        const s = 340 / (BATAS * 2), px = v => (v + BATAS) * s;
+        peta.fillStyle = "#565a64";
+        peta.fillRect(0, 0, 340, 340);
+        peta.fillStyle = "#1c1f26";
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) peta.fillRect(px(simpul(i) + LEBAR), px(simpul(j) + LEBAR), (S - LEBAR * 2) * s, (S - LEBAR * 2) * s);
+        peta.fillStyle = "#9fb4d8";
+        for (let i = 0; i < jumlahJalan(); i++) peta.fillRect(px(lalin[i].x) - 2, px(lalin[i].z) - 2, 4, 4);
+        peta.textAlign = "center";
+        peta.textBaseline = "middle";
+        peta.font = "26px sans-serif";
+        for (const t of lingkar) {
+          peta.fillStyle = t.warna;
+          peta.beginPath();
+          peta.arc(px(t.x), px(t.z), 18, 0, 7);
+          peta.fill();
+          peta.fillText(t.ikon, px(t.x), px(t.z) + 1);
+        }
+        peta.save();
+        peta.translate(px(pemain.x), px(pemain.z));
+        peta.rotate(Math.PI - pemain.a);
+        peta.fillStyle = "#fff";
+        peta.strokeStyle = "#000";
+        peta.lineWidth = 3;
+        peta.beginPath();
+        peta.moveTo(0, -16); peta.lineTo(11, 12); peta.lineTo(0, 6); peta.lineTo(-11, 12); peta.closePath();
+        peta.stroke();
+        peta.fill();
+        peta.restore();
+      }
+
+      /* ----- Putaran utama ----- */
+      const incar = new THREE.Vector3(pemain.x, 1, pemain.z), mau = new THREE.Vector3(), lihat = new THREE.Vector3();
+      kamera.position.set(pemain.x, 30, pemain.z + 30);
+      let sebelum = performance.now(), hitungFrame = 0, hitungWaktu = 0, fps = 0, orbit = 0;
+      renderer.setAnimationLoop(kini => {
+        const nyata = (kini - sebelum) / 1000, dt = Math.min(nyata, .08);
+        sebelum = kini;
+        if (!$("biasa").hidden) { volMesin?.gain.setValueAtTime(0, audio.currentTime); return; }
+        const jeda = !!document.querySelector("dialog[open]");
+        if (!jeda) {
+          jam += dt;
+          gerakLalin(dt);
+          if (sedangMain()) gerakPemain(dt);
+          gerakBenda(dt);
+        }
+        const nyala = { hijau: "#2ee66b", kuning: "#ffd21f", merah: "#ff3b30" };
+        matUS.color.set(nyala[lampuArah(1)]);
+        matTB.color.set(nyala[lampuArah(0)]);
+        baut.forEach(m => m.rotation.y += dt * 2.5);
+        lingkar.forEach((t, i) => t.cahaya.scale.y = 1 + .25 * Math.sin(jam * 2.5 + i));
+
+        motorku.position.set(pemain.x, 0, pemain.z);
+        motorku.rotation.y = pemain.a;
+        motorku.rotation.z = belokHalus * Math.min(1, Math.abs(pemain.v) / 20) * milikku().miring;
+        panah.position.set(pemain.x, 3.4 + Math.sin(jam * 4) * .15, pemain.z);
+        panah.rotation.y = jam * 2;
+
+        const fx = Math.sin(pemain.a), fz = Math.cos(pemain.a);
+        if ($("hud").hidden) {
+          orbit += dt * .08;
+          mau.set(pemain.x + Math.sin(orbit) * 44, 52, pemain.z + Math.cos(orbit) * 44);
+          lihat.set(pemain.x, 2, pemain.z);
+        } else if (modeKamera === 0) { // dari atas, seperti maket
+          mau.set(pemain.x, 32, pemain.z + 17);
+          lihat.set(pemain.x + fx * pemain.v * .15, 0, pemain.z - 2 + fz * pemain.v * .15);
+        } else if (modeKamera === 1) { // mengikuti dari belakang
+          const jauh = milikku().jarak;
+          mau.set(pemain.x - fx * jauh, jauh * .5, pemain.z - fz * jauh);
+          lihat.set(pemain.x + fx * 7, 1.4, pemain.z + fz * 7);
+        } else { // peta luas
+          mau.set(pemain.x, 75, pemain.z + 42);
+          lihat.set(pemain.x, 0, pemain.z);
+        }
+        const halus = 1 - Math.exp(-dt * 5);
+        kamera.position.lerp(mau, halus);
+        incar.lerp(lihat, 1 - Math.exp(-dt * 8));
+        kamera.lookAt(incar);
+        matahari.position.set(pemain.x + 28, 55, pemain.z + 20);
+        matahari.target.position.set(pemain.x, 0, pemain.z);
+        renderer.render(scene, kamera);
+
+        hitungFrame++;
+        hitungWaktu += nyata;
+        if (hitungWaktu > .5) {
+          fps = Math.round(hitungFrame / hitungWaktu);
+          hitungFrame = hitungWaktu = 0;
+        }
+        if (mesin) {
+          mesin.frequency.setTargetAtTime(milikku().suara + Math.abs(pemain.v) * 5, audio.currentTime, .05);
+          volMesin.gain.setTargetAtTime(hidup && !jeda && !$("hud").hidden ? .035 : 0, audio.currentTime, .05);
+        }
+        if (!$("hud").hidden) {
+          $("speedo").firstChild.textContent = Math.round(Math.abs(pemain.v) * 3.6) + " ";
+          $("info").textContent = `⚙️ baut ${skor}/${baut.length} · 📍 ${dikunjungi.size}/${TEMPAT.length} · ${ukuranRender} · ${fps} fps`;
+          gambarPeta();
+        }
+      });
+    }
+    mulaiGame().catch(salah => {
+      console.error(salah);
+      $("mulai").textContent = "Game 3D tidak bisa dimuat. Cek internet, lalu muat ulang.";
+    });
+  </script>
+</body>
+
+</html>

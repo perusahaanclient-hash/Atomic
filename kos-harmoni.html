@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kos Harmoni - Kos Campuran</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    :root { color-scheme: light; --latar: #faf7f2; --teks: #2b211c; --redup: #6f625a; --garis: #e9e0d5; --aksen: #9a3412; --muda: #fbeee6; --seri1: #2a78d6; --seri2: #eb6834 }
+    body { background: var(--latar); color: var(--teks); font: 14.5px/1.55 "Segoe UI", system-ui, sans-serif }
+    [hidden] { display: none !important }
+    button, input, select, textarea { font: inherit; color: inherit }
+    button, .tombol { cursor: pointer; border: 1px solid var(--garis); border-radius: 9px; background: #fff; padding: 7px 13px; font-weight: 600; text-decoration: none; display: inline-block }
+    button:hover, .tombol:hover { border-color: var(--aksen) }
+    .utama { background: var(--aksen); border-color: var(--aksen); color: #fff }
+    button.kecil { padding: 3px 9px; font-size: 12.5px }
+    button.bahaya { color: #b42318 }
+    input, select, textarea { background: #fff; border: 1px solid #d8cdc0; border-radius: 9px; padding: 8px 10px; width: 100%; min-width: 0 }
+    label { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--redup) }
+    label input, label select, label textarea { color: var(--teks); font-weight: 400; font-size: 14.5px }
+
+    header { background: #fff; border-bottom: 1px solid var(--garis); position: sticky; top: 0; z-index: 5 }
+    .lebar { max-width: 1080px; margin: auto; padding: 0 16px }
+    header > .lebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding-top: 10px; padding-bottom: 10px }
+    header h1 { font: 700 20px Georgia, serif; color: var(--aksen) }
+    nav { display: flex; gap: 4px; overflow-x: auto; max-width: 100% }
+    nav a { color: inherit; text-decoration: none; padding: 7px 12px; border-radius: 99px; font-weight: 600; white-space: nowrap }
+    nav a:hover { background: var(--muda) }
+    nav a[aria-current=page] { background: var(--aksen); color: #fff }
+    #submenu { border-top: 1px solid var(--garis) }
+    #submenu nav { padding-top: 6px; padding-bottom: 6px; font-size: 13.5px }
+    #submenu a[aria-current=page] { background: var(--muda); color: var(--aksen) }
+
+    main { padding-top: 20px; padding-bottom: 30px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+    .kepala { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; justify-content: space-between }
+    h2 { font: 700 23px Georgia, serif }
+    h3 { font-size: 15.5px; margin-bottom: 8px }
+    .baris { display: flex; flex-wrap: wrap; gap: 8px; align-items: end }
+    .kartu { background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 16px; min-width: 0 }
+    .petak { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px }
+    .angka { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+    .angka span { color: var(--redup); font-size: 12.5px; font-weight: 600 }
+    .angka b { display: block; font-size: 21px }
+    .dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
+    .sampul { background: linear-gradient(135deg, #7c2d12, #c2621f); color: #fff; border-radius: 18px; padding: 36px 24px; display: grid; gap: 10px; justify-items: start }
+    .sampul h2 { font-size: 30px }
+    .sampul button { color: var(--aksen) }
+    .gulir { overflow-x: auto }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--garis); vertical-align: top }
+    th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--redup) }
+    .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+    tr.total td { font-weight: 700; border-top: 2px solid var(--teks) }
+    .tag { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; background: #eee7de; color: #5b4d43 }
+    .tag.baik { background: #e4f3e8; color: #166534 }
+    .tag.buruk { background: #fdeceb; color: #b42318 }
+    .tag.tunggu { background: #fdf2d8; color: #7a5200 }
+    .redup { color: var(--redup); font-size: 12.5px }
+    .kosong { color: var(--redup); text-align: center; padding: 22px }
+    .harga { font-size: 20px; font-weight: 700; color: var(--aksen) }
+    ul.daftar { padding-left: 18px }
+
+    .legenda { display: flex; gap: 16px; font-size: 12.5px; color: var(--redup); margin-bottom: 6px }
+    .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px }
+    #grafik svg { width: 100%; height: auto; display: block; max-height: 300px }
+    #grafik text { font-size: 11px; fill: var(--redup) }
+    #grafik rect:hover { fill: #00000008 }
+
+    dialog { margin: auto; width: min(500px, calc(100% - 20px)); max-height: calc(100% - 20px); border: 1px solid var(--garis); border-radius: 16px; padding: 20px; color: var(--teks) }
+    dialog::backdrop { background: #1c120c80 }
+    dialog h3 { font-size: 18px; margin-bottom: 12px; padding-right: 34px }
+    .tutup { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0 }
+    form.isian, .isian { display: grid; gap: 10px }
+    .kolom2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+    #kabar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #2b211c; color: #fff; padding: 9px 16px; border-radius: 9px; font-weight: 600; max-width: 90%; width: max-content; z-index: 9 }
+    footer { text-align: center; padding: 18px; font-size: 12.5px; color: var(--redup) }
+    #cetak { display: none }
+
+    @media (max-width: 760px) {
+      header { position: static }
+      #menu a { padding: 6px 9px; font-size: 13px }
+      .angka { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+      .angka b { font-size: 17px }
+      .dua { grid-template-columns: minmax(0, 1fr) }
+    }
+    @media (max-width: 480px) { .kolom2 { grid-template-columns: 1fr } }
+    @media print {
+      header, footer, .tanpa-cetak, #kabar, dialog { display: none !important }
+      body { background: #fff }
+      .kartu { border: 0; padding: 0 }
+      body.cetak-kuitansi main { display: none }
+      body.cetak-kuitansi #cetak { display: block; padding: 20px }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="lebar">
+      <h1 id="namaKos">Kos Harmoni</h1>
+      <nav id="menu"></nav>
+    </div>
+    <div id="submenu" hidden>
+      <nav class="lebar" id="menuAdmin"></nav>
+    </div>
+  </header>
+  <main class="lebar" id="isi"></main>
+  <div id="cetak"></div>
+  <footer>Contoh desain website. Nama kos, penghuni, dan harga di sini fiktif. <a id="balik" href="promosi.html#layanan">Kembali</a></footer>
+  <dialog id="dlg"><button type="button" class="tutup" aria-label="Tutup">×</button><div id="dlgIsi"></div></dialog>
+  <div id="kabar" role="status" hidden></div>
+
+  <script>
+    /* ===== Dasar ===== */
+    const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    const $ = s => document.querySelector(s);
+    const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const rp = n => (n < 0 ? "-" : "") + "Rp " + Math.abs(Math.round(n)).toLocaleString("id-ID");
+    const angkaDari = t => Number(String(t).replace(/\D/g, "")) || 0;
+    const ribuan = n => n ? Math.round(n).toLocaleString("id-ID") : "";
+    const jumlah = (daftar, f) => daftar.reduce((a, x) => a + f(x), 0);
+    const dua = n => String(n).padStart(2, "0");
+    const isoDari = d => `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`;
+    const HARI_INI = isoDari(new Date()), BULAN_INI = HARI_INI.slice(0, 7);
+    const tgl = iso => { const [t, b, h] = iso.split("-"); return `${+h} ${BULAN[b - 1].slice(0, 3)} ${t}`; };
+    const namaBulan = p => { const [t, b] = p.split("-"); return `${BULAN[b - 1]} ${t}`; };
+    const geserBulan = (p, n) => { const [t, b] = p.split("-"); return isoDari(new Date(+t, b - 1 + n, 1)).slice(0, 7); };
+    const idBaru = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const KATEGORI_MASUK = ["Sewa kamar", "Deposit jaminan", "Laundry", "Lain-lain"];
+    const KATEGORI_KELUAR = ["Listrik", "Air", "Internet", "Kebersihan dan gaji", "Perbaikan", "Perlengkapan", "Pengembalian deposit", "Lain-lain"];
+    const KATEGORI_KELUHAN = ["Air", "Listrik", "Internet", "Kamar", "Kebersihan", "Keamanan", "Lainnya"];
+    const STATUS_KELUHAN = { baru: ["Baru", "buruk"], diproses: ["Diproses", "tunggu"], selesai: ["Selesai", "baik"] };
+
+    /* ===== Data contoh ===== */
+    function dataContoh() {
+      const data = {
+        kos: { nama: "Kos Harmoni", alamat: "Jl. Contoh Indah No. 7, Kota Fiktif", wa: "", rekening: "Bank Contoh 000-000-0000 a.n. Pengelola Kos", tempo: 5,
+          aturan: "Kos campuran, wajib menjaga sopan santun.\nTamu lawan jenis hanya di ruang tamu bersama, sampai pukul 21.00.\nTamu menginap wajib lapor pengelola.\nDilarang membawa minuman keras dan obat terlarang.\nBayar sewa paling lambat tanggal jatuh tempo." },
+        tipe: [
+          { id: "std", nama: "Standar", ukuran: "3 x 3 m", harga: 850000, fasilitas: "Kasur, lemari, meja belajar, kipas angin, kamar mandi luar" },
+          { id: "ac", nama: "AC", ukuran: "3 x 3,5 m", harga: 1200000, fasilitas: "Kasur, lemari, meja belajar, AC, kamar mandi luar" },
+          { id: "plus", nama: "AC + Kamar Mandi Dalam", ukuran: "3 x 4 m", harga: 1600000, fasilitas: "Springbed, lemari, meja kerja, AC, kamar mandi dalam, pemanas air" }
+        ],
+        kamar: [["101", "std"], ["102", "std"], ["103", "std"], ["104", "std"], ["105", "ac"], ["106", "ac"], ["201", "ac"], ["202", "ac"], ["203", "ac"], ["204", "plus"], ["205", "plus"], ["206", "plus"]]
+          .map(([no, tipe]) => ({ no, tipe, perbaikan: no === "104" })),
+        penghuni: [], tagihan: [], kas: [], keluhan: [],
+        fasilitas: [["📶", "Wi-Fi", "baik", "Seluruh area"], ["🍳", "Dapur bersama", "baik", "Kompor dan kulkas"], ["🛵", "Parkir motor", "baik", "Beratap"], ["📹", "CCTV", "baik", "Gerbang dan lorong"],
+          ["🧺", "Mesin cuci", "perbaikan", "Sedang menunggu teknisi"], ["🛋️", "Ruang tamu bersama", "baik", "Lantai 1"], ["🚰", "Air minum isi ulang", "baik", "Dapur"], ["🔐", "Gerbang berkunci", "baik", "Kunci dipegang tiap penghuni"]]
+          .map(([ikon, nama, kondisi, ket]) => ({ id: idBaru() + nama.length, ikon, nama, kondisi, ket }))
+      };
+      // [nama, jenis kelamin, kamar, sudah berapa bulan]
+      const orang = [["Andi Pratama", "L", "101", 5], ["Budi Santoso", "L", "102", 4], ["Citra Lestari", "P", "103", 5], ["Dewi Anggraini", "P", "105", 3],
+        ["Eko Saputra", "L", "106", 5], ["Fitri Handayani", "P", "201", 2], ["Gilang Ramadhan", "L", "202", 5], ["Hana Permata", "P", "204", 4], ["Indra Wijaya", "L", "205", 1]];
+      const awalBulan = geserBulan(BULAN_INI, -5);
+      data.kas.push({ id: idBaru(), tgl: awalBulan + "-01", jenis: "masuk", kategori: "Lain-lain", ket: "Saldo awal kas", nilai: 3000000 });
+      orang.forEach(([nama, jk, kamar, lama], i) => {
+        const tipe = data.tipe.find(t => t.id === data.kamar.find(k => k.no === kamar).tipe), masuk = geserBulan(BULAN_INI, -lama);
+        const p = { id: "p" + (i + 1), nama: nama + " (contoh)", jk, wa: "", kamar, masuk: masuk + "-01", keluar: "", deposit: 500000 };
+        data.penghuni.push(p);
+        data.kas.push({ id: idBaru() + i, tgl: p.masuk, jenis: "masuk", kategori: "Deposit jaminan", ket: `Deposit kamar ${kamar}`, nilai: 500000 });
+        for (let m = -lama; m <= 0; m++) {
+          const periode = geserBulan(BULAN_INI, m), tempo = periode + "-05";
+          const item = [{ nama: `Sewa kamar ${kamar}`, nilai: tipe.harga }];
+          if (i % 3 === 0) item.push({ nama: "Listrik tambahan", nilai: 75000 });
+          const hari = periode + "-0" + (2 + i % 4);
+          const belum = (m === 0 && (i % 3 === 2 || i === 1)) || (m === -1 && i === 3);
+          data.tagihan.push({ id: `t${i}${periode}`, penghuni: p.id, periode, tempo, item,
+            bayar: belum || hari > HARI_INI ? null : { tgl: hari, metode: i % 2 ? "Transfer" : "Tunai" },
+            konfirmasi: m === 0 && i === 1 ? { tgl: HARI_INI, metode: "Transfer" } : null });
+        }
+      });
+      for (let m = -5; m <= 0; m++) {
+        const p = geserBulan(BULAN_INI, m);
+        for (const [hari, kategori, ket, nilai] of [["03", "Internet", "Langganan Wi-Fi", 450000], ["07", "Listrik", "Listrik bersama", 1400000 + (m + 5) % 3 * 120000], ["08", "Air", "Tagihan air", 350000],
+          ["10", "Kebersihan dan gaji", "Petugas kebersihan", 900000], ["11", "Perbaikan", "Perbaikan kecil", 150000 + (m + 5) % 4 * 100000]]) {
+          if (p + "-" + hari <= HARI_INI) data.kas.push({ id: idBaru() + hari + m, tgl: p + "-" + hari, jenis: "keluar", kategori, ket, nilai });
+        }
+      }
+      data.keluhan = [
+        { id: "k1", tgl: HARI_INI, penghuni: "p3", kamar: "103", kategori: "Air", isi: "Keran kamar mandi lantai 1 menetes terus.", status: "baru", balasan: "" },
+        { id: "k2", tgl: BULAN_INI + "-02", penghuni: "p6", kamar: "201", kategori: "Kamar", isi: "AC kurang dingin.", status: "diproses", balasan: "Teknisi datang minggu ini." },
+        { id: "k3", tgl: geserBulan(BULAN_INI, -1) + "-14", penghuni: "p1", kamar: "101", kategori: "Internet", isi: "Wi-Fi sering putus di malam hari.", status: "selesai", balasan: "Router sudah diganti." }
+      ];
+      return data;
+    }
+
+    /* ===== Penyimpanan ===== */
+    // Semua data dari luar (penyimpanan atau berkas cadangan) dibersihkan dulu.
+    function bersihkan(x) {
+      const t = (v, n = 300) => String(v ?? "").slice(0, n), u = v => Math.max(0, Math.round(Number(v) || 0));
+      const hari = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : HARI_INI, bulan = v => /^\d{4}-\d{2}$/.test(v) ? v : BULAN_INI;
+      if (!x || !["tipe", "kamar", "penghuni", "tagihan", "kas", "keluhan", "fasilitas"].every(k => Array.isArray(x[k]))) throw new Error("Bukan berkas cadangan kos");
+      const bayar = b => b ? { tgl: hari(b.tgl), metode: t(b.metode, 30) } : null;
+      return {
+        kos: { nama: t(x.kos?.nama, 60), alamat: t(x.kos?.alamat), wa: t(x.kos?.wa, 20).replace(/\D/g, ""), rekening: t(x.kos?.rekening), tempo: Math.min(28, Math.max(1, u(x.kos?.tempo) || 5)), aturan: t(x.kos?.aturan, 2000) },
+        tipe: x.tipe.map(a => ({ id: t(a.id, 20), nama: t(a.nama, 60), ukuran: t(a.ukuran, 30), harga: u(a.harga), fasilitas: t(a.fasilitas) })),
+        kamar: x.kamar.map(a => ({ no: t(a.no, 10), tipe: t(a.tipe, 20), perbaikan: !!a.perbaikan })),
+        penghuni: x.penghuni.map(a => ({ id: t(a.id, 40), nama: t(a.nama, 80), jk: a.jk === "P" ? "P" : "L", wa: t(a.wa, 20).replace(/\D/g, ""), kamar: t(a.kamar, 10), masuk: hari(a.masuk), keluar: a.keluar ? hari(a.keluar) : "", deposit: u(a.deposit) })),
+        tagihan: x.tagihan.map(a => ({ id: t(a.id, 40), penghuni: t(a.penghuni, 40), periode: bulan(a.periode), tempo: hari(a.tempo), item: (a.item || []).map(i => ({ nama: t(i.nama, 80), nilai: u(i.nilai) })), bayar: bayar(a.bayar), konfirmasi: bayar(a.konfirmasi) })),
+        kas: x.kas.map(a => ({ id: t(a.id, 40), tgl: hari(a.tgl), jenis: a.jenis === "keluar" ? "keluar" : "masuk", kategori: t(a.kategori, 40), ket: t(a.ket), nilai: u(a.nilai) })),
+        keluhan: x.keluhan.map(a => ({ id: t(a.id, 40), tgl: hari(a.tgl), penghuni: t(a.penghuni, 40), kamar: t(a.kamar, 10), kategori: t(a.kategori, 30), isi: t(a.isi, 600), status: STATUS_KELUHAN[a.status] ? a.status : "baru", balasan: t(a.balasan, 400) })),
+        fasilitas: x.fasilitas.map(a => ({ id: t(a.id, 60), ikon: t(a.ikon, 8), nama: t(a.nama, 60), kondisi: a.kondisi === "perbaikan" ? "perbaikan" : "baik", ket: t(a.ket, 120) }))
+      };
+    }
+    let db;
+    try { db = bersihkan(JSON.parse(localStorage.getItem("kosHarmoni"))); } catch { db = dataContoh(); }
+    function simpan(pesan) {
+      try { localStorage.setItem("kosHarmoni", JSON.stringify(db)); }
+      catch { pesan = "Browser menolak menyimpan. Unduh cadangan di Pengaturan."; }
+      render();
+      if (pesan) kabar(pesan);
+    }
+    let waktuKabar;
+    function kabar(pesan) {
+      $("#kabar").textContent = pesan;
+      $("#kabar").hidden = false;
+      clearTimeout(waktuKabar);
+      waktuKabar = setTimeout(() => $("#kabar").hidden = true, 3500);
+    }
+
+    /* ===== Hitungan ===== */
+    const orangnya = id => db.penghuni.find(p => p.id === id) || { nama: "(data dihapus)", kamar: "-", wa: "" };
+    const tipeKamar = id => db.tipe.find(t => t.id === id) || { nama: "-", harga: 0 };
+    const penghuniKamar = no => db.penghuni.find(p => p.kamar === no && !p.keluar);
+    const statusKamar = k => penghuniKamar(k.no) ? "terisi" : k.perbaikan ? "perbaikan" : "kosong";
+    const total = t => jumlah(t.item, i => i.nilai);
+    const belumBayar = () => db.tagihan.filter(t => !t.bayar).sort((a, b) => a.tempo.localeCompare(b.tempo));
+    // Pembayaran tagihan otomatis masuk buku kas, jadi keduanya selalu cocok.
+    const semuaKas = () => [...db.kas, ...db.tagihan.filter(t => t.bayar).map(t => ({ id: "t" + t.id, tagihan: true, tgl: t.bayar.tgl, jenis: "masuk", kategori: "Sewa kamar",
+      ket: `Kamar ${orangnya(t.penghuni).kamar} · ${orangnya(t.penghuni).nama} · ${namaBulan(t.periode)}`, nilai: total(t) }))].sort((a, b) => a.tgl.localeCompare(b.tgl));
+    const saldoKas = daftar => jumlah(daftar, k => k.jenis === "masuk" ? k.nilai : -k.nilai);
+    const deposit = k => k.kategori === "Deposit jaminan" || k.kategori === "Pengembalian deposit";
+    function ringkasBulan(p) {
+      const isi = semuaKas().filter(k => k.tgl.startsWith(p) && !deposit(k) && k.ket !== "Saldo awal kas");
+      const masuk = jumlah(isi.filter(k => k.jenis === "masuk"), k => k.nilai), keluar = jumlah(isi.filter(k => k.jenis === "keluar"), k => k.nilai);
+      return { isi, masuk, keluar };
+    }
+    const tagStatus = t => t.bayar ? '<span class="tag baik">✓ Lunas</span>' : t.konfirmasi ? '<span class="tag tunggu">⏳ Menunggu verifikasi</span>' : t.tempo < HARI_INI ? '<span class="tag buruk">! Menunggak</span>' : '<span class="tag">Belum dibayar</span>';
+    const tagKeluhan = k => `<span class="tag ${STATUS_KELUHAN[k.status][1]}">${STATUS_KELUHAN[k.status][0]}</span>`;
+    const tabel = (kepala, isi, kosong = "Belum ada data.") => `<div class="gulir"><table><thead><tr>${kepala}</tr></thead><tbody>${isi || `<tr><td colspan="9" class="kosong">${kosong}</td></tr>`}</tbody></table></div>`;
+    function bukaWa(nomor, pesan) {
+      if (!nomor) return kabar("Nomor WhatsApp belum diisi");
+      window.open("https://wa.me/" + nomor + "?text=" + encodeURIComponent(pesan), "_blank", "noopener");
+    }
+
+    /* ===== Halaman ===== */
+    const MENU = [["beranda", "🏠 Info Kos"], ["penghuni", "👤 Portal Penghuni"], ["dasbor", "🔑 Pengelola"]];
+    const MENU_ADMIN = [["dasbor", "Dasbor"], ["kamar", "Kamar & Penghuni"], ["tagihan", "Tagihan"], ["kas", "Kas"], ["laporan", "Laporan"], ["keluhan", "Keluhan"], ["fasilitas", "Fasilitas"], ["pengaturan", "Pengaturan"]];
+    const halaman = () => { const h = location.hash.slice(1); return h === "beranda" || h === "penghuni" || MENU_ADMIN.some(m => m[0] === h) ? h : "beranda"; };
+    let pilihanSaya = "p2", saringTagihan = "belum", bulanKas = BULAN_INI, bulanLaporan = BULAN_INI;
+    const kepala = (judul, tombol = "") => `<div class="kepala"><h2>${judul}</h2><div class="baris tanpa-cetak">${tombol}</div></div>`;
+    const pilihBulan = (nama, nilai) => `<label class="tanpa-cetak" style="width:200px">Bulan<select data-ubah="${nama}">${Array.from({ length: 12 }, (_, i) => geserBulan(BULAN_INI, -i)).map(p => `<option value="${p}" ${p === nilai ? "selected" : ""}>${namaBulan(p)}</option>`).join("")}</select></label>`;
+    const kartuFasilitas = f => `<div class="kartu"><h3>${esc(f.ikon)} ${esc(f.nama)}</h3><p class="redup">${esc(f.ket)}</p><span class="tag ${f.kondisi === "baik" ? "baik" : "tunggu"}">${f.kondisi === "baik" ? "✓ Tersedia" : "🔧 Dalam perbaikan"}</span></div>`;
+
+    function grafik() {
+      const data = [];
+      for (let m = 5; m >= 0; m--) {
+        const p = geserBulan(bulanLaporan, -m), r = ringkasBulan(p);
+        data.push({ nama: BULAN[+p.slice(5) - 1].slice(0, 3) + " " + p.slice(2, 4), masuk: r.masuk, keluar: r.keluar });
+      }
+      const puncak = Math.max(1000000, ...data.flatMap(d => [d.masuk, d.keluar]));
+      const satuan = 10 ** Math.floor(Math.log10(puncak / 4)), langkah = [1, 2, 2.5, 5, 10].map(k => k * satuan).find(k => k * 4 >= puncak);
+      const y = v => 190 - v / (langkah * 4) * 175;
+      const batang = (x, v, warna) => {
+        const t = 190 - y(v), r = Math.min(4, t);
+        return t > 0 ? `<path fill="${warna}" d="M${x},190V${190 - t + r}q0,-${r} ${r},-${r}h${20 - r * 2}q${r},0 ${r},${r}V190Z"/>` : "";
+      };
+      const svg = [0, 1, 2, 3, 4].map(i => `<line x1="56" x2="640" y1="${y(i * langkah)}" y2="${y(i * langkah)}" stroke="${i ? "#f0e9e0" : "#c9bcae"}"/><text x="50" y="${y(i * langkah) + 4}" text-anchor="end">${i ? (i * langkah / 1e6).toLocaleString("id-ID") + " jt" : "0"}</text>`).join("")
+        + data.map((d, i) => { const x = 62 + i * 97; return `${batang(x + 25, d.masuk, "var(--seri1)")}${batang(x + 47, d.keluar, "var(--seri2)")}<text x="${x + 46}" y="208" text-anchor="middle">${d.nama}</text>
+          <rect x="${x}" y="10" width="92" height="200" fill="transparent"><title>${d.nama}\nPemasukan ${rp(d.masuk)}\nPengeluaran ${rp(d.keluar)}</title></rect>`; }).join("");
+      return `<div class="legenda"><span><i style="background:var(--seri1)"></i>Pemasukan</span><span><i style="background:var(--seri2)"></i>Pengeluaran</span></div>
+        <div id="grafik"><svg viewBox="0 0 640 214" role="img" aria-label="Pemasukan dan pengeluaran 6 bulan">${svg}</svg></div>
+        ${tabel('<th>Bulan</th><th class="n">Pemasukan</th><th class="n">Pengeluaran</th><th class="n">Selisih</th>', data.map(d => `<tr><td>${d.nama}</td><td class="n">${rp(d.masuk)}</td><td class="n">${rp(d.keluar)}</td><td class="n">${rp(d.masuk - d.keluar)}</td></tr>`).join(""))}`;
+    }
+
+    const HALAMAN = {
+      beranda() {
+        const kosong = db.kamar.filter(k => statusKamar(k) === "kosong");
+        return `<div class="sampul"><h2>${esc(db.kos.nama)}</h2><p>Kos campuran yang bersih, aman, dan tertib. ${esc(db.kos.alamat)}</p><p><b>${kosong.length} kamar tersedia</b> dari ${db.kamar.length} kamar</p>
+            <button data-aksi="tanya" data-id="">💬 Tanya via WhatsApp</button></div>
+          <h2>Pilihan kamar</h2><div class="petak">${db.tipe.map(t => {
+            const sisa = kosong.filter(k => k.tipe === t.id);
+            return `<div class="kartu isian"><h3>${esc(t.nama)} <span class="tag ${sisa.length ? "baik" : "buruk"}">${sisa.length ? sisa.length + " tersedia" : "Penuh"}</span></h3><p class="harga">${rp(t.harga)} <span class="redup">/ bulan</span></p>
+              <p class="redup">${esc(t.ukuran)} · ${esc(t.fasilitas)}</p><p class="redup">${sisa.length ? "Kamar " + sisa.map(k => esc(k.no)).join(", ") : "Belum ada kamar kosong"}</p>
+              <button class="utama" data-aksi="tanya" data-id="${esc(t.id)}">${sisa.length ? "Pesan kamar ini" : "Masuk daftar tunggu"}</button></div>`;
+          }).join("")}</div>
+          <h2>Fasilitas bersama</h2><div class="petak">${db.fasilitas.map(kartuFasilitas).join("")}</div>
+          <div class="kartu"><h3>📋 Peraturan kos</h3><ul class="daftar">${db.kos.aturan.split("\n").filter(Boolean).map(a => `<li>${esc(a)}</li>`).join("")}</ul></div>`;
+      },
+      penghuni() {
+        const aktif = db.penghuni.filter(p => !p.keluar);
+        if (!aktif.length) return kepala("Portal Penghuni") + `<div class="kartu kosong">Belum ada penghuni.</div>`;
+        const saya = aktif.find(p => p.id === pilihanSaya) || aktif[0];
+        const tagihan = db.tagihan.filter(t => t.penghuni === saya.id).sort((a, b) => b.periode.localeCompare(a.periode));
+        const keluhan = db.keluhan.filter(k => k.penghuni === saya.id).reverse();
+        const tunggak = jumlah(tagihan.filter(t => !t.bayar), total);
+        return kepala("Portal Penghuni", `<button class="utama" data-aksi="ajukan" data-id="${esc(saya.id)}">+ Ajukan keluhan</button>`) +
+          `<div class="kartu isian"><label>Masuk sebagai (contoh, tanpa kata sandi)<select data-ubah="saya">${aktif.map(p => `<option value="${esc(p.id)}" ${p === saya ? "selected" : ""}>Kamar ${esc(p.kamar)} · ${esc(p.nama)}</option>`).join("")}</select></label>
+            <p>Tagihan belum dibayar: <span class="harga">${rp(tunggak)}</span></p><p class="redup">Pembayaran ke: ${esc(db.kos.rekening)}, atau tunai ke pengelola.</p></div>
+          <div class="kartu"><h3>🧾 Tagihan saya</h3>${tabel('<th>Bulan</th><th class="n">Jumlah</th><th>Status</th><th></th>', tagihan.map(t => `<tr><td><b>${namaBulan(t.periode)}</b><br><span class="redup">${t.item.map(i => esc(i.nama)).join(", ")} · tempo ${tgl(t.tempo)}</span></td><td class="n">${rp(total(t))}</td><td>${tagStatus(t)}</td>
+            <td class="n">${t.bayar ? `<button class="kecil" data-aksi="kuitansi" data-id="${esc(t.id)}">Kuitansi</button>` : t.konfirmasi ? "" : `<button class="kecil utama" data-aksi="konfirmasi" data-id="${esc(t.id)}">Saya sudah bayar</button>`}</td></tr>`).join(""), "Belum ada tagihan.")}</div>
+          <div class="kartu"><h3>🛠️ Keluhan saya</h3>${tabel('<th>Tanggal</th><th>Keluhan</th><th>Status</th>', keluhan.map(k => `<tr><td>${tgl(k.tgl)}</td><td><b>${esc(k.kategori)}</b>: ${esc(k.isi)}${k.balasan ? `<br><span class="redup">Pengelola: ${esc(k.balasan)}</span>` : ""}</td><td>${tagKeluhan(k)}</td></tr>`).join(""), "Belum pernah mengajukan keluhan.")}</div>
+          <h3>Fasilitas bersama</h3><div class="petak">${db.fasilitas.map(kartuFasilitas).join("")}</div>`;
+      },
+      dasbor() {
+        const terisi = db.kamar.filter(k => statusKamar(k) === "terisi").length, belum = belumBayar(), r = ringkasBulan(BULAN_INI);
+        const keluhan = db.keluhan.filter(k => k.status !== "selesai").reverse(), verifikasi = belum.filter(t => t.konfirmasi).length;
+        return kepala("Dasbor pengelola", `<button class="utama" data-aksi="buatTagihan">🧾 Buat tagihan bulan ini</button><button data-aksi="catatKas">+ Catat kas</button>`) +
+          `<div class="angka">${[["Kamar terisi", `${terisi} / ${db.kamar.length}`], ["Saldo kas", rp(saldoKas(semuaKas()))], ["Belum dibayar", rp(jumlah(belum, total))], ["Keluhan terbuka", keluhan.length],
+            ["Pemasukan bulan ini", rp(r.masuk)], ["Pengeluaran bulan ini", rp(r.keluar)], ["Menunggu verifikasi", verifikasi], ["Kamar kosong", db.kamar.filter(k => statusKamar(k) === "kosong").length]]
+            .map(([n, v]) => `<div class="kartu"><span>${n}</span><b>${v}</b></div>`).join("")}</div>
+          <div class="dua"><div class="kartu"><h3>Belum dibayar</h3>${tabel('<th>Penghuni</th><th class="n">Jumlah</th>', belum.slice(0, 6).map(t => `<tr><td>Kamar ${esc(orangnya(t.penghuni).kamar)} · ${esc(orangnya(t.penghuni).nama)}<br><span class="redup">${namaBulan(t.periode)}</span> ${tagStatus(t)}</td><td class="n">${rp(total(t))}</td></tr>`).join(""), "Semua sudah lunas.")}<a href="#tagihan" class="redup">Lihat semua tagihan →</a></div>
+          <div class="kartu"><h3>Keluhan terbuka</h3>${tabel('<th>Keluhan</th><th>Status</th>', keluhan.slice(0, 6).map(k => `<tr><td><b>Kamar ${esc(k.kamar)} · ${esc(k.kategori)}</b><br>${esc(k.isi)}</td><td>${tagKeluhan(k)}</td></tr>`).join(""), "Tidak ada keluhan terbuka.")}<a href="#keluhan" class="redup">Kelola keluhan →</a></div></div>`;
+      },
+      kamar() {
+        const lama = db.penghuni.filter(p => p.keluar);
+        return kepala("Kamar & Penghuni", `<button class="utama" data-aksi="masuk" data-id="">+ Penghuni baru</button><button data-aksi="kamarBaru">+ Kamar</button>`) +
+          `<div class="kartu">${tabel('<th>Kamar</th><th>Tipe</th><th>Status</th><th>Penghuni</th><th></th>', db.kamar.map(k => {
+            const p = penghuniKamar(k.no), s = statusKamar(k);
+            return `<tr><td><b>${esc(k.no)}</b></td><td>${esc(tipeKamar(k.tipe).nama)}<br><span class="redup">${rp(tipeKamar(k.tipe).harga)}</span></td>
+              <td><span class="tag ${s === "terisi" ? "baik" : s === "perbaikan" ? "tunggu" : ""}">${s === "terisi" ? "Terisi" : s === "perbaikan" ? "Perbaikan" : "Kosong"}</span></td>
+              <td>${p ? `${esc(p.nama)} <span class="tag">${p.jk === "P" ? "Perempuan" : "Laki-laki"}</span><br><span class="redup">Masuk ${tgl(p.masuk)} · deposit ${rp(p.deposit)}</span>` : "-"}</td>
+              <td class="n">${p ? `<button class="kecil bahaya" data-aksi="keluar" data-id="${esc(p.id)}">Check-out</button>` : s === "kosong" ? `<button class="kecil utama" data-aksi="masuk" data-id="${esc(k.no)}">Check-in</button> <button class="kecil" data-aksi="perbaikan" data-id="${esc(k.no)}">Tandai perbaikan</button>` : `<button class="kecil" data-aksi="perbaikan" data-id="${esc(k.no)}">Selesai diperbaiki</button>`}</td></tr>`;
+          }).join(""))}</div>
+          <div class="kartu"><h3>Tipe kamar dan harga</h3>${tabel('<th>Tipe</th><th class="n">Harga per bulan</th><th></th>', db.tipe.map(t => `<tr><td>${esc(t.nama)}<br><span class="redup">${esc(t.ukuran)} · ${esc(t.fasilitas)}</span></td><td class="n">${rp(t.harga)}</td><td class="n"><button class="kecil" data-aksi="tipe" data-id="${esc(t.id)}">Ubah</button></td></tr>`).join(""))}</div>
+          ${lama.length ? `<div class="kartu"><h3>Riwayat penghuni</h3>${tabel('<th>Nama</th><th>Kamar</th><th>Tinggal</th>', lama.map(p => `<tr><td>${esc(p.nama)}</td><td>${esc(p.kamar)}</td><td>${tgl(p.masuk)} s.d. ${tgl(p.keluar)}</td></tr>`).join(""))}</div>` : ""}`;
+      },
+      tagihan() {
+        const daftar = [...db.tagihan].sort((a, b) => b.periode.localeCompare(a.periode) || orangnya(a.penghuni).kamar.localeCompare(orangnya(b.penghuni).kamar))
+          .filter(t => saringTagihan === "semua" || (saringTagihan === "lunas" ? t.bayar : !t.bayar));
+        return kepala("Tagihan", `<button class="utama" data-aksi="buatTagihan">🧾 Buat tagihan bulan ini</button><button data-aksi="csv">⬇️ Unduh CSV</button>`) +
+          `<label class="tanpa-cetak" style="width:200px">Tampilkan<select data-ubah="saring">${[["belum", "Belum dibayar"], ["lunas", "Lunas"], ["semua", "Semua"]].map(([v, n]) => `<option value="${v}" ${v === saringTagihan ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+          <div class="kartu">${tabel('<th>Penghuni</th><th>Bulan</th><th class="n">Jumlah</th><th>Status</th><th class="tanpa-cetak"></th>', daftar.map(t => `<tr><td>Kamar ${esc(orangnya(t.penghuni).kamar)}<br><span class="redup">${esc(orangnya(t.penghuni).nama)}</span></td><td>${namaBulan(t.periode)}<br><span class="redup">Tempo ${tgl(t.tempo)}</span></td><td class="n">${rp(total(t))}</td><td>${tagStatus(t)}</td>
+            <td class="n tanpa-cetak">${t.bayar ? `<button class="kecil" data-aksi="kuitansi" data-id="${esc(t.id)}">Kuitansi</button> <button class="kecil" data-aksi="batal" data-id="${esc(t.id)}">Batalkan lunas</button>`
+              : `<button class="kecil utama" data-aksi="lunasi" data-id="${esc(t.id)}">${t.konfirmasi ? "Verifikasi" : "Tandai lunas"}</button> <button class="kecil" data-aksi="ingatkan" data-id="${esc(t.id)}">Ingatkan WA</button> <button class="kecil" data-aksi="ubahTagihan" data-id="${esc(t.id)}">Ubah</button> <button class="kecil bahaya" data-aksi="hapusTagihan" data-id="${esc(t.id)}">Hapus</button>`}</td></tr>`).join(""), "Tidak ada tagihan.")}</div>`;
+      },
+      kas() {
+        const semua = semuaKas(), isi = semua.filter(k => k.tgl.startsWith(bulanKas));
+        const awal = saldoKas(semua.filter(k => k.tgl < bulanKas + "-01"));
+        let jalan = awal;
+        return kepala("Buku Kas", `<button class="utama" data-aksi="catatKas">+ Catat kas</button><button data-aksi="csv">⬇️ Unduh CSV</button><button data-aksi="cetak">🖨️ Cetak</button>`) + pilihBulan("bulanKas", bulanKas) +
+          `<div class="kartu">${tabel('<th>Tanggal</th><th>Keterangan</th><th class="n">Masuk</th><th class="n">Keluar</th><th class="n">Saldo</th><th class="tanpa-cetak"></th>',
+            `<tr class="total"><td colspan="4">Saldo awal ${namaBulan(bulanKas)}</td><td class="n">${rp(awal)}</td><td class="tanpa-cetak"></td></tr>` + isi.map(k => {
+              jalan += k.jenis === "masuk" ? k.nilai : -k.nilai;
+              return `<tr><td>${tgl(k.tgl)}</td><td>${esc(k.ket)}<br><span class="redup">${esc(k.kategori)}</span></td><td class="n">${k.jenis === "masuk" ? rp(k.nilai) : ""}</td><td class="n">${k.jenis === "keluar" ? rp(k.nilai) : ""}</td><td class="n">${rp(jalan)}</td>
+                <td class="n tanpa-cetak">${k.tagihan ? '<span class="redup">dari tagihan</span>' : `<button class="kecil bahaya" data-aksi="hapusKas" data-id="${esc(k.id)}">Hapus</button>`}</td></tr>`;
+            }).join("") + `<tr class="total"><td colspan="4">Saldo akhir</td><td class="n">${rp(jalan)}</td><td class="tanpa-cetak"></td></tr>`)}</div>`;
+      },
+      laporan() {
+        const r = ringkasBulan(bulanLaporan), tagihan = db.tagihan.filter(t => t.periode === bulanLaporan), lunas = tagihan.filter(t => t.bayar);
+        const perKategori = jenis => {
+          const s = {};
+          for (const k of r.isi) if (k.jenis === jenis) s[k.kategori] = (s[k.kategori] || 0) + k.nilai;
+          return Object.entries(s).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${rp(v)}</td></tr>`).join("");
+        };
+        const tunggakan = belumBayar().filter(t => t.tempo < HARI_INI);
+        return kepala("Laporan bulanan", `<button data-aksi="csv">⬇️ Unduh CSV</button><button data-aksi="cetak">🖨️ Cetak / PDF</button>`) + pilihBulan("bulanLaporan", bulanLaporan) +
+          `<p><b>${namaBulan(bulanLaporan)}</b></p><div class="angka">${[["Pemasukan", rp(r.masuk)], ["Pengeluaran", rp(r.keluar)], [r.masuk >= r.keluar ? "Keuntungan" : "Rugi", rp(r.masuk - r.keluar)], ["Tagihan terbayar", `${lunas.length} / ${tagihan.length}`]]
+            .map(([n, v]) => `<div class="kartu"><span>${n}</span><b>${v}</b></div>`).join("")}</div>
+          <div class="dua"><div class="kartu"><h3>Pemasukan</h3>${tabel('<th>Kategori</th><th class="n">Jumlah</th>', perKategori("masuk") + `<tr class="total"><td>Total</td><td class="n">${rp(r.masuk)}</td></tr>`)}</div>
+            <div class="kartu"><h3>Pengeluaran</h3>${tabel('<th>Kategori</th><th class="n">Jumlah</th>', perKategori("keluar") + `<tr class="total"><td>Total</td><td class="n">${rp(r.keluar)}</td></tr>`)}</div></div>
+          <div class="kartu"><h3>6 bulan terakhir</h3>${grafik()}<p class="redup">Deposit jaminan dan saldo awal tidak dihitung sebagai pemasukan.</p></div>
+          <div class="kartu"><h3>Tunggakan sampai hari ini</h3>${tabel('<th>Penghuni</th><th>Bulan</th><th class="n">Jumlah</th>', tunggakan.map(t => `<tr><td>Kamar ${esc(orangnya(t.penghuni).kamar)} · ${esc(orangnya(t.penghuni).nama)}</td><td>${namaBulan(t.periode)}</td><td class="n">${rp(total(t))}</td></tr>`).join(""), "Tidak ada tunggakan.")}</div>`;
+      },
+      keluhan() {
+        const urut = { baru: 0, diproses: 1, selesai: 2 };
+        const daftar = [...db.keluhan].sort((a, b) => urut[a.status] - urut[b.status] || b.tgl.localeCompare(a.tgl));
+        return kepala("Keluhan penghuni", `<button class="utama" data-aksi="ajukan" data-id="">+ Catat keluhan</button><button data-aksi="csv">⬇️ Unduh CSV</button>`) +
+          `<div class="kartu">${tabel('<th>Tanggal</th><th>Keluhan</th><th>Status</th><th class="tanpa-cetak"></th>', daftar.map(k => `<tr><td>${tgl(k.tgl)}</td><td><b>Kamar ${esc(k.kamar)} · ${esc(k.kategori)}</b> <span class="redup">${esc(orangnya(k.penghuni).nama)}</span><br>${esc(k.isi)}${k.balasan ? `<br><span class="redup">Balasan: ${esc(k.balasan)}</span>` : ""}</td><td>${tagKeluhan(k)}</td>
+            <td class="n tanpa-cetak"><button class="kecil utama" data-aksi="tanggapi" data-id="${esc(k.id)}">Tanggapi</button> <button class="kecil bahaya" data-aksi="hapusKeluhan" data-id="${esc(k.id)}">Hapus</button></td></tr>`).join(""), "Belum ada keluhan.")}</div>`;
+      },
+      fasilitas() {
+        return kepala("Fasilitas", `<button class="utama" data-aksi="fasilitas" data-id="">+ Fasilitas</button>`) + `<p class="redup">Perubahan di sini langsung tampil di halaman Info Kos dan Portal Penghuni.</p>
+          <div class="petak">${db.fasilitas.map(f => kartuFasilitas(f).replace(/<\/div>$/, `<div class="baris" style="margin-top:10px"><button class="kecil" data-aksi="fasilitas" data-id="${esc(f.id)}">Ubah</button><button class="kecil bahaya" data-aksi="hapusFasilitas" data-id="${esc(f.id)}">Hapus</button></div></div>`)).join("")}</div>`;
+      },
+      pengaturan() {
+        const k = db.kos;
+        return kepala("Pengaturan") + `<div class="dua"><form class="kartu isian" id="formKos"><h3>Data kos</h3>
+            <label>Nama kos<input name="nama" value="${esc(k.nama)}" required maxlength="60"></label><label>Alamat<input name="alamat" value="${esc(k.alamat)}"></label>
+            <label>No. WhatsApp pengelola<input name="wa" value="${esc(k.wa)}" placeholder="628…" inputmode="numeric"></label><label>Rekening pembayaran<input name="rekening" value="${esc(k.rekening)}"></label>
+            <label>Jatuh tempo tiap tanggal<input type="number" name="tempo" min="1" max="28" value="${k.tempo}"></label><label>Peraturan (satu per baris)<textarea name="aturan" rows="6">${esc(k.aturan)}</textarea></label>
+            <button class="utama">Simpan</button></form>
+          <div class="kartu isian"><h3>Data aplikasi</h3><button data-aksi="cadangkan">⬇️ Unduh cadangan</button><label>Pulihkan dari cadangan<input type="file" accept=".json" data-ubah="pulihkan"></label>
+            <button data-aksi="contoh">↺ Muat ulang data contoh</button><button class="bahaya" data-aksi="kosongkan">Kosongkan penghuni dan transaksi</button><p class="redup">Data tersimpan di browser perangkat ini saja. Unduh cadangan secara berkala.</p></div></div>`;
+      }
+    };
+
+    function render() {
+      const h = halaman(), admin = MENU_ADMIN.some(m => m[0] === h);
+      const tautan = (daftar, aktif) => daftar.map(([id, n]) => `<a href="#${id}" ${id === aktif ? 'aria-current="page"' : ""}>${n}</a>`).join("");
+      $("#namaKos").textContent = "🏡 " + (db.kos.nama || "Nama kos");
+      $("#menu").innerHTML = tautan(MENU, admin ? "dasbor" : h);
+      $("#submenu").hidden = !admin;
+      $("#menuAdmin").innerHTML = tautan(MENU_ADMIN, h);
+      $("#isi").innerHTML = HALAMAN[h]();
+    }
+
+    /* ===== Formulir ===== */
+    const opsi = (daftar, terpilih) => daftar.map(x => { const [v, n] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${v === terpilih ? "selected" : ""}>${esc(n)}</option>`; }).join("");
+    const uang = (nama, nilai) => `<input name="${nama}" data-uang inputmode="numeric" autocomplete="off" value="${ribuan(nilai)}" required>`;
+    const tutup = () => $("#dlg").close();
+    function formulir(judul, isian, tombol, saatKirim) {
+      $("#dlgIsi").innerHTML = `<h3>${judul}</h3><form class="isian" id="formDlg">${isian}<p class="redup" id="salah" style="color:#b42318"></p><button class="utama">${tombol}</button></form>`;
+      if (!$("#dlg").open) $("#dlg").showModal();
+      $("#formDlg").onsubmit = e => {
+        e.preventDefault();
+        const galat = saatKirim(Object.fromEntries(new FormData(e.target)));
+        if (galat) $("#salah").textContent = galat;
+      };
+    }
+    const tagihanId = id => db.tagihan.find(t => t.id === id);
+
+    function kuitansi(t) {
+      const p = orangnya(t.penghuni);
+      const isi = `<h3>KUITANSI PEMBAYARAN</h3><p><b>${esc(db.kos.nama)}</b><br>${esc(db.kos.alamat)}</p><p style="margin:12px 0">Diterima dari: <b>${esc(p.nama)}</b>, kamar ${esc(p.kamar)}<br>Untuk bulan: ${namaBulan(t.periode)}<br>Dibayar: ${tgl(t.bayar.tgl)} (${esc(t.bayar.metode)})</p>
+        ${tabel('<th>Rincian</th><th class="n">Jumlah</th>', t.item.map(i => `<tr><td>${esc(i.nama)}</td><td class="n">${rp(i.nilai)}</td></tr>`).join("") + `<tr class="total"><td>TOTAL LUNAS</td><td class="n">${rp(total(t))}</td></tr>`)}
+        <p style="margin-top:28px">Pengelola,<br><br><br>..............................</p>`;
+      $("#dlgIsi").innerHTML = isi + `<button class="utama" id="cetakKuitansi" style="margin-top:14px">🖨️ Cetak / PDF</button>`;
+      $("#dlg").showModal();
+      $("#cetakKuitansi").onclick = () => {
+        $("#cetak").innerHTML = isi;
+        document.body.classList.add("cetak-kuitansi");
+        tutup();
+        window.print();
+      };
+    }
+    addEventListener("afterprint", () => document.body.classList.remove("cetak-kuitansi"));
+
+    const AKSI = {
+      tanya(id) {
+        const t = db.tipe.find(t => t.id === id);
+        bukaWa(db.kos.wa, t ? `Halo ${db.kos.nama}, saya tertarik dengan kamar ${t.nama} (${rp(t.harga)}/bulan). Apakah masih tersedia?` : `Halo ${db.kos.nama}, saya mau tanya soal kamar kos.`);
+      },
+      ajukan(id) {
+        const aktif = db.penghuni.filter(p => !p.keluar);
+        if (!aktif.length) return kabar("Belum ada penghuni");
+        formulir("Ajukan keluhan", `<label>Kamar<select name="penghuni">${opsi(aktif.map(p => [p.id, `Kamar ${p.kamar} · ${p.nama}`]), id || aktif[0].id)}</select></label>
+          <label>Kategori<select name="kategori">${opsi(KATEGORI_KELUHAN)}</select></label><label>Ceritakan keluhannya<textarea name="isi" rows="4" required maxlength="600"></textarea></label>
+          ${id ? '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="wa" checked style="width:auto">Kirim juga ke WhatsApp pengelola</label>' : ""}`, "Kirim keluhan", d => {
+          if (!d.isi.trim()) return "Isi keluhannya dulu.";
+          const p = orangnya(d.penghuni);
+          db.keluhan.push({ id: idBaru(), tgl: HARI_INI, penghuni: p.id, kamar: p.kamar, kategori: d.kategori, isi: d.isi.trim(), status: "baru", balasan: "" });
+          tutup();
+          simpan("Keluhan tercatat");
+          if (d.wa && db.kos.wa) bukaWa(db.kos.wa, `Keluhan kamar ${p.kamar} (${p.nama})\nKategori: ${d.kategori}\n${d.isi.trim()}`);
+        });
+      },
+      tanggapi(id) {
+        const k = db.keluhan.find(k => k.id === id);
+        formulir("Tanggapi keluhan", `<p><b>Kamar ${esc(k.kamar)} · ${esc(k.kategori)}</b><br>${esc(k.isi)}</p><label>Status<select name="status">${opsi(Object.entries(STATUS_KELUHAN).map(([v, [n]]) => [v, n]), k.status)}</select></label>
+          <label>Balasan untuk penghuni<textarea name="balasan" rows="3" maxlength="400">${esc(k.balasan)}</textarea></label>`, "Simpan", d => {
+          Object.assign(k, { status: d.status, balasan: d.balasan.trim() });
+          tutup();
+          simpan("Keluhan diperbarui");
+        });
+      },
+      hapusKeluhan(id) { if (confirm("Hapus keluhan ini?")) { db.keluhan = db.keluhan.filter(k => k.id !== id); simpan("Keluhan dihapus"); } },
+      konfirmasi(id) {
+        const t = tagihanId(id), p = orangnya(t.penghuni);
+        formulir("Konfirmasi pembayaran", `<p>${namaBulan(t.periode)} · <b>${rp(total(t))}</b></p><p class="redup">Transfer ke ${esc(db.kos.rekening)}, lalu konfirmasi di sini.</p>
+          <label>Tanggal bayar<input type="date" name="tgl" value="${HARI_INI}" max="${HARI_INI}" required></label><label>Cara bayar<select name="metode">${opsi(["Transfer", "Tunai", "QRIS"])}</select></label>`, "Kirim konfirmasi", d => {
+          t.konfirmasi = { tgl: d.tgl, metode: d.metode };
+          tutup();
+          simpan("Konfirmasi tercatat, menunggu verifikasi pengelola");
+          if (db.kos.wa) bukaWa(db.kos.wa, `Konfirmasi bayar kos\nKamar ${p.kamar} (${p.nama})\nBulan ${namaBulan(t.periode)}: ${rp(total(t))}\n${d.metode}, ${tgl(d.tgl)}. Bukti bayar saya lampirkan.`);
+        });
+      },
+      lunasi(id) {
+        const t = tagihanId(id);
+        formulir("Terima pembayaran", `<p>Kamar ${esc(orangnya(t.penghuni).kamar)} · ${namaBulan(t.periode)} · <b>${rp(total(t))}</b></p>
+          <label>Tanggal diterima<input type="date" name="tgl" value="${t.konfirmasi?.tgl || HARI_INI}" required></label><label>Cara bayar<select name="metode">${opsi(["Transfer", "Tunai", "QRIS"], t.konfirmasi?.metode)}</select></label>`, "Tandai lunas", d => {
+          t.bayar = { tgl: d.tgl, metode: d.metode };
+          t.konfirmasi = null;
+          tutup();
+          simpan("Tagihan lunas dan masuk kas");
+        });
+      },
+      batal(id) { if (confirm("Batalkan status lunas? Catatan kasnya ikut hilang.")) { tagihanId(id).bayar = null; simpan("Status lunas dibatalkan"); } },
+      ingatkan(id) {
+        const t = tagihanId(id), p = orangnya(t.penghuni);
+        bukaWa(p.wa, `Halo ${p.nama}, ini pengingat tagihan ${db.kos.nama} kamar ${p.kamar} bulan ${namaBulan(t.periode)} sebesar ${rp(total(t))}, jatuh tempo ${tgl(t.tempo)}. Pembayaran ke ${db.kos.rekening}. Terima kasih.`);
+      },
+      ubahTagihan(id) {
+        const t = tagihanId(id), baris = i => `${i.nama} = ${i.nilai}`;
+        formulir("Ubah rincian tagihan", `<label>Satu rincian per baris: nama = jumlah<textarea name="item" rows="5" required>${esc(t.item.map(baris).join("\n"))}</textarea></label><label>Jatuh tempo<input type="date" name="tempo" value="${t.tempo}" required></label>`, "Simpan", d => {
+          const item = d.item.split("\n").filter(b => b.trim()).map(b => { const i = b.lastIndexOf("="); return { nama: b.slice(0, i).trim(), nilai: i < 0 ? 0 : angkaDari(b.slice(i + 1)) }; });
+          if (!item.length || item.some(i => !i.nama || !i.nilai)) return "Tiap baris harus seperti: Listrik tambahan = 50000";
+          Object.assign(t, { item, tempo: d.tempo });
+          tutup();
+          simpan("Tagihan diperbarui");
+        });
+      },
+      hapusTagihan(id) { if (confirm("Hapus tagihan ini?")) { db.tagihan = db.tagihan.filter(t => t.id !== id); simpan("Tagihan dihapus"); } },
+      buatTagihan() {
+        const baru = db.penghuni.filter(p => !p.keluar && p.masuk.slice(0, 7) <= BULAN_INI && !db.tagihan.some(t => t.penghuni === p.id && t.periode === BULAN_INI));
+        for (const p of baru) db.tagihan.push({ id: idBaru() + p.kamar, penghuni: p.id, periode: BULAN_INI, tempo: `${BULAN_INI}-${dua(db.kos.tempo)}`,
+          item: [{ nama: `Sewa kamar ${p.kamar}`, nilai: tipeKamar(db.kamar.find(k => k.no === p.kamar)?.tipe).harga }], bayar: null, konfirmasi: null });
+        if (baru.length) simpan(`${baru.length} tagihan ${namaBulan(BULAN_INI)} dibuat`);
+        else kabar(`Semua penghuni sudah punya tagihan ${namaBulan(BULAN_INI)}`);
+      },
+      masuk(no) {
+        const kosong = db.kamar.filter(k => statusKamar(k) === "kosong");
+        if (!kosong.length) return kabar("Tidak ada kamar kosong");
+        formulir("Check-in penghuni", `<label>Kamar<select name="kamar">${opsi(kosong.map(k => [k.no, `${k.no} · ${tipeKamar(k.tipe).nama} · ${rp(tipeKamar(k.tipe).harga)}`]), no || kosong[0].no)}</select></label>
+          <div class="kolom2"><label>Nama<input name="nama" required maxlength="80"></label><label>Jenis kelamin<select name="jk">${opsi([["L", "Laki-laki"], ["P", "Perempuan"]])}</select></label></div>
+          <div class="kolom2"><label>No. WhatsApp<input name="wa" placeholder="628…" inputmode="numeric"></label><label>Tanggal masuk<input type="date" name="masuk" value="${HARI_INI}" required></label></div>
+          <label>Deposit jaminan (Rp)${uang("deposit", 500000)}</label>`, "Simpan", d => {
+          if (!d.nama.trim()) return "Isi nama penghuni.";
+          const p = { id: idBaru(), nama: d.nama.trim(), jk: d.jk, wa: d.wa.replace(/\D/g, ""), kamar: d.kamar, masuk: d.masuk, keluar: "", deposit: angkaDari(d.deposit) };
+          db.penghuni.push(p);
+          if (p.deposit) db.kas.push({ id: idBaru() + "d", tgl: p.masuk, jenis: "masuk", kategori: "Deposit jaminan", ket: `Deposit kamar ${p.kamar} · ${p.nama}`, nilai: p.deposit });
+          tutup();
+          simpan("Penghuni ditambahkan");
+        });
+      },
+      keluar(id) {
+        const p = orangnya(id), tunggak = jumlah(db.tagihan.filter(t => t.penghuni === id && !t.bayar), total);
+        formulir("Check-out " + esc(p.nama), `<p>Kamar ${esc(p.kamar)} · deposit ${rp(p.deposit)}</p>${tunggak ? `<p class="tag buruk">! Masih ada tagihan ${rp(tunggak)}</p>` : ""}
+          <label>Tanggal keluar<input type="date" name="keluar" value="${HARI_INI}" min="${p.masuk}" required></label><label>Deposit dikembalikan (Rp)${uang("kembali", Math.max(0, p.deposit - tunggak))}</label>`, "Check-out", d => {
+          const kembali = angkaDari(d.kembali);
+          if (kembali > p.deposit) return "Pengembalian tidak boleh melebihi deposit.";
+          p.keluar = d.keluar;
+          if (kembali) db.kas.push({ id: idBaru() + "k", tgl: d.keluar, jenis: "keluar", kategori: "Pengembalian deposit", ket: `Deposit kamar ${p.kamar} · ${p.nama}`, nilai: kembali });
+          tutup();
+          simpan("Check-out dicatat");
+        });
+      },
+      perbaikan(no) { const k = db.kamar.find(k => k.no === no); k.perbaikan = !k.perbaikan; simpan("Status kamar diperbarui"); },
+      kamarBaru() {
+        formulir("Kamar baru", `<div class="kolom2"><label>Nomor kamar<input name="no" required maxlength="10"></label><label>Tipe<select name="tipe">${opsi(db.tipe.map(t => [t.id, t.nama]))}</select></label></div>`, "Tambah", d => {
+          if (db.kamar.some(k => k.no === d.no.trim())) return "Nomor kamar itu sudah ada.";
+          db.kamar.push({ no: d.no.trim(), tipe: d.tipe, perbaikan: false });
+          tutup();
+          simpan("Kamar ditambahkan");
+        });
+      },
+      tipe(id) {
+        const t = tipeKamar(id);
+        formulir("Ubah tipe kamar", `<label>Nama tipe<input name="nama" value="${esc(t.nama)}" required></label><div class="kolom2"><label>Ukuran<input name="ukuran" value="${esc(t.ukuran)}"></label><label>Harga per bulan${uang("harga", t.harga)}</label></div><label>Isi kamar<textarea name="fasilitas" rows="3">${esc(t.fasilitas)}</textarea></label>`, "Simpan", d => {
+          Object.assign(t, { ...d, harga: angkaDari(d.harga) });
+          tutup();
+          simpan("Tipe kamar disimpan");
+        });
+      },
+      catatKas() {
+        const gambar = jenis => formulir("Catat kas", `<label>Jenis<select name="jenis">${opsi([["keluar", "Uang keluar"], ["masuk", "Uang masuk"]], jenis)}</select></label>
+          <div class="kolom2"><label>Tanggal<input type="date" name="tgl" value="${HARI_INI}" required></label><label>Kategori<select name="kategori">${opsi(jenis === "masuk" ? KATEGORI_MASUK : KATEGORI_KELUAR)}</select></label></div>
+          <label>Jumlah (Rp)${uang("nilai", 0)}</label><label>Keterangan<input name="ket" required maxlength="200"></label>`, "Simpan", d => {
+          if (!angkaDari(d.nilai)) return "Jumlah harus lebih dari nol.";
+          db.kas.push({ id: idBaru(), tgl: d.tgl, jenis: d.jenis, kategori: d.kategori, ket: d.ket.trim(), nilai: angkaDari(d.nilai) });
+          tutup();
+          simpan("Kas dicatat");
+        });
+        gambar("keluar");
+        // Daftar kategori mengikuti jenis yang dipilih.
+        const ikuti = () => $("#formDlg").jenis.addEventListener("change", e => { gambar(e.target.value); ikuti(); });
+        ikuti();
+      },
+      hapusKas(id) { if (confirm("Hapus catatan kas ini?")) { db.kas = db.kas.filter(k => k.id !== id); simpan("Catatan kas dihapus"); } },
+      fasilitas(id) {
+        const f = db.fasilitas.find(f => f.id === id);
+        formulir(f ? "Ubah fasilitas" : "Fasilitas baru", `<div class="kolom2"><label>Ikon (emoji)<input name="ikon" value="${esc(f?.ikon || "✨")}" maxlength="8"></label><label>Nama<input name="nama" value="${esc(f?.nama)}" required maxlength="60"></label></div>
+          <label>Kondisi<select name="kondisi">${opsi([["baik", "Tersedia"], ["perbaikan", "Dalam perbaikan"]], f?.kondisi)}</select></label><label>Keterangan<input name="ket" value="${esc(f?.ket)}" maxlength="120"></label>`, "Simpan", d => {
+          if (f) Object.assign(f, d); else db.fasilitas.push({ id: idBaru(), ...d });
+          tutup();
+          simpan("Fasilitas disimpan");
+        });
+      },
+      hapusFasilitas(id) { if (confirm("Hapus fasilitas ini?")) { db.fasilitas = db.fasilitas.filter(f => f.id !== id); simpan("Fasilitas dihapus"); } },
+      kuitansi: id => kuitansi(tagihanId(id)),
+      cetak: () => window.print(),
+      csv() {
+        // Teks berawalan = + - @ diberi tanda petik supaya tidak dianggap rumus oleh Excel.
+        const sel = t => {
+          t = t.replace(/\s+/g, " ").trim();
+          if (/^-?Rp /.test(t)) t = t.replace("Rp ", "").replace(/\./g, "");
+          else if (/^[=+\-@]/.test(t)) t = "'" + t;
+          return `"${t.replace(/"/g, '""')}"`;
+        };
+        const baris = [...$("#isi").querySelectorAll("table tr")].map(tr => [...tr.cells].filter(td => !td.classList.contains("tanpa-cetak")).map(td => {
+          const salin = td.cloneNode(true);
+          salin.querySelectorAll("br").forEach(b => b.replaceWith(" | "));
+          return sel(salin.textContent);
+        }).join(";"));
+        unduh(`${halaman()}-${HARI_INI}.csv`, "﻿" + baris.join("\r\n"), "text/csv");
+      },
+      cadangkan: () => unduh(`cadangan-kos-${HARI_INI}.json`, JSON.stringify(db, null, 2), "application/json"),
+      contoh() { if (confirm("Ganti semua data dengan data contoh?")) { db = dataContoh(); simpan("Data contoh dimuat"); } },
+      kosongkan() {
+        if (!confirm("Hapus semua penghuni, tagihan, kas, dan keluhan? Unduh cadangan dulu kalau masih perlu.")) return;
+        Object.assign(db, { penghuni: [], tagihan: [], kas: [], keluhan: [] });
+        simpan("Data dikosongkan");
+      }
+    };
+    function unduh(nama, isi, jenis) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([isi], { type: jenis }));
+      a.download = nama;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    /* ===== Tombol dan masukan ===== */
+    $("#isi").addEventListener("click", e => {
+      const b = e.target.closest("[data-aksi]");
+      if (b) AKSI[b.dataset.aksi](b.dataset.id);
+    });
+    $("#isi").addEventListener("change", e => {
+      const apa = e.target.dataset.ubah, v = e.target.value;
+      if (apa === "saya") pilihanSaya = v;
+      else if (apa === "saring") saringTagihan = v;
+      else if (apa === "bulanKas") bulanKas = v;
+      else if (apa === "bulanLaporan") bulanLaporan = v;
+      else if (apa === "pulihkan" && e.target.files[0]) {
+        return e.target.files[0].text().then(t => {
+          const baru = bersihkan(JSON.parse(t));
+          if (!confirm("Ganti semua data sekarang dengan isi cadangan ini?")) return;
+          db = baru;
+          simpan("Cadangan dipulihkan");
+        }).catch(() => kabar("Berkas cadangan tidak bisa dibaca"));
+      } else return;
+      render();
+    });
+    $("#isi").addEventListener("submit", e => {
+      if (e.target.id !== "formKos") return;
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target));
+      db.kos = { ...d, wa: d.wa.replace(/\D/g, ""), tempo: Math.min(28, Math.max(1, Math.round(+d.tempo) || 5)) };
+      simpan("Data kos disimpan");
+    });
+    document.addEventListener("input", e => {
+      if (e.target.matches("[data-uang]")) e.target.value = ribuan(angkaDari(e.target.value));
+    }, true);
+    $("#dlg .tutup").onclick = tutup;
+    addEventListener("hashchange", () => { render(); scrollTo(0, 0); });
+    if (window.self !== window.top) $("#balik").hidden = true;
+    render();
+  </script>
+</body>
+
+</html>

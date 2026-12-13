@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Contoh Desain</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0 }
+    body { background: var(--bg); color: var(--teks); font-family: var(--font); line-height: 1.6 }
+    .info { background: #0a0b10; color: #e9ebf3; font: 14px system-ui, sans-serif; padding: 10px 16px; text-align: center }
+    .info a { color: #22d3ee }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-weight: 700; font-size: 20px }
+    nav span:last-child { font-size: 14px; font-weight: 400 }
+    header { padding: 64px 0; max-width: 640px }
+    .tengah header { margin: 0 auto; text-align: center }
+    h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15 }
+    header p { margin: 16px 0 28px; opacity: .8 }
+    .tombol { display: inline-block; padding: 14px 26px; background: var(--aksen); color: var(--bg); border-radius: var(--sudut); font-weight: 700 }
+    h2 { margin-bottom: 18px }
+    .tengah h2 { text-align: center }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px }
+    .item { background: var(--kartu); border-radius: var(--sudut); padding: 24px; text-align: center }
+    .item div { font-size: 48px }
+    footer { padding: 48px 0 32px; text-align: center; opacity: .7; font-size: 14px }
+  </style>
+</head>
+
+<body>
+  <p class="info">Ini contoh desain, nama usaha dan harganya fiktif. <a href="promosi.html#layanan">Kembali</a></p>
+  <div class="wrap">
+    <nav><span id="nama"></span><span id="kategori"></span></nav>
+    <header>
+      <h1 id="judul"></h1>
+      <p id="sub"></p>
+      <span class="tombol" id="tombol"></span>
+    </header>
+    <h2 id="bagian"></h2>
+    <div class="grid" id="item"></div>
+    <footer id="kaki"></footer>
+  </div>
+
+  <script src="contoh.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const id = params.get("t");
+    // Dibuka di dalam pop-up "Lihat Website": sembunyikan tautan Kembali.
+    if (params.has("lihat")) document.querySelector(".info a").hidden = true;
+    const c = window.DATA_CONTOH.find(x => x.id === id) || window.DATA_CONTOH[0];
+    // Contoh yang punya halaman sendiri langsung dialihkan ke sana.
+    if (c.halaman) location.replace(c.halaman);
+    ["bg", "teks", "aksen", "kartu", "font", "sudut"].forEach(k => document.body.style.setProperty("--" + k, c[k]));
+    if (c.tengah) document.body.classList.add("tengah");
+    ["nama", "kategori", "judul", "sub", "tombol", "bagian"].forEach(k => document.getElementById(k).textContent = c[k]);
+    document.title = "Contoh Desain: " + c.nama;
+    document.getElementById("kaki").textContent = "© " + c.nama;
+    document.getElementById("item").append(...c.item.map(([ikon, nama, harga]) => {
+      const box = document.createElement("div");
+      box.className = "item";
+      [["div", ikon], ["h3", nama], ["p", harga]].forEach(([tag, teks]) => {
+        const el = document.createElement(tag);
+        el.textContent = teks;
+        box.append(el);
+      });
+      return box;
+    }));
+  </script>
+</body>
+
+</html>
